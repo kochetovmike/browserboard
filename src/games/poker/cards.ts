@@ -185,3 +185,112 @@ export function bestHand(cards: number[]): HandValue {
           }
   return best as HandValue;
 }
+
+const RC = new Int8Array(13);
+const SC = new Int8Array(4);
+const SM = new Int32Array(4);
+
+/** Highest card of a straight in a 13-bit rank mask (A-2-3-4-5 counts, high 3), or -1. */
+function straightTop(mask: number): number {
+  for (let hi = 12; hi >= 4; hi--) {
+    const run = 0b11111 << (hi - 4);
+    if ((mask & run) === run) return hi;
+  }
+  return (mask & 0b1000000001111) === 0b1000000001111 ? 3 : -1;
+}
+
+function pack(category: number, tie: number[]): number {
+  let score = category;
+  for (let k = 0; k < 5; k++) score = score * B + (tie[k] ?? 0);
+  return score;
+}
+
+/**
+ * Score of the best five-card hand in 5–7 cards: the same number as `bestHand(cards).score`,
+ * computed by counting ranks and suits instead of trying all 21 subsets. Used by the AI's
+ * simulations, where it runs thousands of times per decision.
+ */
+export function score7(cards: number[]): number {
+  RC.fill(0);
+  SC.fill(0);
+  SM.fill(0);
+  let mask = 0;
+  for (const c of cards) {
+    const r = c % 13;
+    const s = (c / 13) | 0;
+    RC[r]++;
+    SC[s]++;
+    SM[s] |= 1 << r;
+    mask |= 1 << r;
+  }
+  // Ranks by count, high to low.
+  let five = -1;
+  let quad = -1;
+  const trips: number[] = [];
+  const pairs: number[] = [];
+  const singles: number[] = [];
+  for (let r = 12; r >= 0; r--) {
+    const n = RC[r];
+    if (n >= 5 && five < 0) five = r;
+    if (n >= 4 && quad < 0) quad = r;
+    if (n >= 3) trips.push(r);
+    else if (n === 2) pairs.push(r);
+    else if (n === 1) singles.push(r);
+  }
+  if (five >= 0) return pack(9, [five]);
+
+  let flushSuit = -1;
+  for (let s = 0; s < 4; s++) if (SC[s] >= 5) flushSuit = s;
+  if (flushSuit >= 0) {
+    const sf = straightTop(SM[flushSuit]);
+    if (sf >= 0) return pack(8, [sf]);
+  }
+  if (quad >= 0) {
+    let kicker = -1;
+    for (let r = 12; r >= 0; r--)
+      if (r !== quad && RC[r] > 0) {
+        kicker = r;
+        break;
+      }
+    return pack(7, [quad, kicker]);
+  }
+  if (trips.length > 0) {
+    const t = trips[0];
+    let p = -1;
+    for (let r = 12; r >= 0; r--)
+      if (r !== t && RC[r] >= 2) {
+        p = r;
+        break;
+      }
+    if (p >= 0) return pack(6, [t, p]);
+  }
+  if (flushSuit >= 0) {
+    // Top five cards of the suit; with several decks a rank can repeat.
+    const tie: number[] = [];
+    const s = flushSuit;
+    const counts = new Int8Array(13);
+    for (const c of cards) if (((c / 13) | 0) === s) counts[c % 13]++;
+    for (let r = 12; r >= 0 && tie.length < 5; r--) {
+      for (let k = 0; k < counts[r] && tie.length < 5; k++) tie.push(r);
+    }
+    return pack(5, tie);
+  }
+  const st = straightTop(mask);
+  if (st >= 0) return pack(4, [st]);
+  if (trips.length > 0) {
+    const t = trips[0];
+    return pack(3, [t, ...singles.slice(0, 2)]);
+  }
+  if (pairs.length >= 2) {
+    const [a, b] = pairs;
+    let kicker = -1;
+    for (let r = 12; r >= 0; r--)
+      if (r !== a && r !== b && RC[r] > 0) {
+        kicker = r;
+        break;
+      }
+    return pack(2, [a, b, kicker]);
+  }
+  if (pairs.length === 1) return pack(1, [pairs[0], ...singles.slice(0, 3)]);
+  return pack(0, singles.slice(0, 5));
+}

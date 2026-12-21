@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { AI_LEVELS, AI_NAMES, DEFAULT_AI_LEVEL } from '../../games/poker/ai';
 import {
   BIG_BLIND_OPTIONS,
   CHIP_OPTIONS,
@@ -16,12 +17,19 @@ import { navigate } from '../router';
 
 const placeholder = (i: number) => `Player ${i + 1}`;
 
+/** A seat at setup: a human nickname, or a computer with a level. */
+interface Row {
+  name: string;
+  ai: number | null;
+}
+
 export function PokerSetup() {
   const prefs = loadPokerPrefs();
-  const [names, setNames] = useState<string[]>(() =>
-    Array.isArray(prefs?.names) && prefs.names.length >= MIN_PLAYERS
+  const [rows, setRows] = useState<Row[]>(() =>
+    (Array.isArray(prefs?.names) && prefs.names.length >= MIN_PLAYERS
       ? prefs.names.slice(0, MAX_PLAYERS)
-      : ['', '', '', ''],
+      : ['', '', '', '']
+    ).map((name) => ({ name, ai: null })),
   );
   const [startingChips, setChips] = useState(prefs?.startingChips ?? DEFAULT_CHIPS);
   const [bigBlind, setBigBlind] = useState(prefs?.bigBlind ?? DEFAULT_BIG_BLIND);
@@ -29,21 +37,40 @@ export function PokerSetup() {
   // Deliberately not remembered: every new game starts with the physical-deck mode.
   const [dealCards, setDealCards] = useState(false);
 
+  const hasAi = rows.some((r) => r.ai !== null);
   const config: PokerConfig = {
-    names: names.map((n, i) => n.trim() || placeholder(i)),
+    names: rows.map((r, i) => r.name.trim() || placeholder(i)),
     startingChips,
     bigBlind,
     rotateButton,
     dealCards,
+    ...(hasAi ? { ai: rows.map((r) => r.ai) } : {}),
   };
   const error = validateConfig(config);
 
-  const setName = (i: number, v: string) => setNames(names.map((n, j) => (j === i ? v : n)));
+  const setRow = (i: number, patch: Partial<Row>) =>
+    setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const taken = (except: number) =>
+    new Set(rows.filter((_, j) => j !== except).map((r) => r.name.trim().toLowerCase()));
+  /** Names a computer in seat `i` may use: the list minus every other seat's name. */
+  const freeNames = (i: number) => AI_NAMES.filter((n) => !taken(i).has(n.toLowerCase()));
+  const addAi = () => {
+    const free = freeNames(-1);
+    const name = free[Math.floor(Math.random() * free.length)];
+    if (name) setRows([...rows, { name, ai: DEFAULT_AI_LEVEL }]);
+  };
 
   const start = (e: Event) => {
     e.preventDefault();
     if (error) return;
-    savePokerPrefs({ names, startingChips, bigBlind, rotateButton });
+    // Only human nicknames are remembered; computers are picked again each game.
+    const humans = rows.filter((r) => r.ai === null).map((r) => r.name);
+    savePokerPrefs({
+      names: humans.length >= MIN_PLAYERS ? humans : [...humans, '', ''].slice(0, MIN_PLAYERS),
+      startingChips,
+      bigBlind,
+      rotateButton,
+    });
     const state = newGame(config);
     savePokerGame({ state, history: [], savedAt: Date.now() });
     navigate('#/poker');
@@ -63,20 +90,52 @@ export function PokerSetup() {
       <form class="card" onSubmit={start}>
         <fieldset class="players">
           <legend>
-            Players ({names.length} of {MAX_PLAYERS}), in seating order clockwise
+            Players ({rows.length} of {MAX_PLAYERS}), in seating order clockwise
           </legend>
           <ol>
-            {names.map((n, i) => (
-              <li key={i}>
+            {rows.map((row, i) => (
+              <li key={i} class={row.ai !== null ? 'ai-row' : undefined}>
                 <span class="seat-no">{i + 1}</span>
-                <input
-                  type="text"
-                  value={n}
-                  placeholder={placeholder(i)}
-                  maxLength={16}
-                  aria-label={`Nickname of player ${i + 1}`}
-                  onInput={(e) => setName(i, e.currentTarget.value)}
-                />
+                {row.ai === null ? (
+                  <input
+                    type="text"
+                    value={row.name}
+                    placeholder={placeholder(i)}
+                    maxLength={16}
+                    aria-label={`Nickname of player ${i + 1}`}
+                    onInput={(e) => setRow(i, { name: e.currentTarget.value })}
+                  />
+                ) : (
+                  <span class="ai-fields">
+                    <span class="ai-tag" title="Computer player">
+                      AI
+                    </span>
+                    <select
+                      value={row.name}
+                      aria-label={`Name of computer player ${i + 1}`}
+                      onChange={(e) => setRow(i, { name: e.currentTarget.value })}
+                    >
+                      {freeNames(i).map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      class="ai-level"
+                      title="Difficulty, 1 (easy) to 5 (strong)"
+                      value={row.ai}
+                      aria-label={`Level of computer player ${i + 1}`}
+                      onChange={(e) => setRow(i, { ai: Number(e.currentTarget.value) })}
+                    >
+                      {AI_LEVELS.map((l) => (
+                        <option key={l} value={l}>
+                          Lv {l}
+                        </option>
+                      ))}
+                    </select>
+                  </span>
+                )}
                 {i === 0 ? (
                   <span class="badge dealer" title="Deals the first hand">
                     D
@@ -88,22 +147,36 @@ export function PokerSetup() {
                   type="button"
                   class="ghost"
                   aria-label={`Remove player ${i + 1}`}
-                  disabled={names.length <= MIN_PLAYERS}
-                  onClick={() => setNames(names.filter((_, j) => j !== i))}
+                  disabled={rows.length <= MIN_PLAYERS}
+                  onClick={() => setRows(rows.filter((_, j) => j !== i))}
                 >
                   ✕
                 </button>
               </li>
             ))}
           </ol>
-          <button
-            type="button"
-            class="add-player"
-            disabled={names.length >= MAX_PLAYERS}
-            onClick={() => setNames([...names, ''])}
-          >
-            + Add player
-          </button>
+          <div class="add-row">
+            <button
+              type="button"
+              class="add-player"
+              disabled={rows.length >= MAX_PLAYERS}
+              onClick={() => setRows([...rows, { name: '', ai: null }])}
+            >
+              + Add player
+            </button>
+            <button
+              type="button"
+              class="add-player"
+              disabled={!dealCards || rows.length >= MAX_PLAYERS}
+              title={
+                dealCards ? 'Add a computer player' : 'Turn on Show cards to add computer players'
+              }
+              onClick={addAi}
+            >
+              + Add AI player
+            </button>
+          </div>
+          {!dealCards && <p class="muted small">Computer players need "Show cards" below.</p>}
         </fieldset>
 
         <div class="row">

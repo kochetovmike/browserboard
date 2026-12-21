@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { chooseAction } from '../../games/poker/ai';
 import {
   type Action,
   act,
+  aiLevel,
   award,
   boardCards,
   handOf,
@@ -27,6 +29,8 @@ const STREET_HINT = {
 };
 
 const DOUBLE_TAP_MS = 450;
+/** Pause before a computer acts, so people can follow the table. */
+const AI_DELAY_MS = 750;
 
 /**
  * Portrait only: vertical shift of the table centre (board, pot), in units of the oval's
@@ -71,7 +75,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
 
   const store = (g: SavedState<TableState>) => {
     setGame(g);
-    setPeek(null);
+    if (g.state.hand !== s.hand) setPeek(null);
     savePokerGame(g);
     setError(null);
   };
@@ -83,10 +87,22 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
       setError((e as Error).message);
     }
   };
+  const aiTurn = (t: TableState) => t.phase === 'betting' && aiLevel(t, t.toAct) !== null;
+  /** Step back to the last decision a human made, skipping the computers' moves after it. */
   const undo = () => {
-    const h = game.history;
-    if (h.length) store({ state: h[h.length - 1], history: h.slice(0, -1), savedAt: Date.now() });
+    const h = [...game.history];
+    let prev = h.pop();
+    while (prev && aiTurn(prev) && h.length) prev = h.pop();
+    if (prev && !aiTurn(prev)) store({ state: prev, history: h, savedAt: Date.now() });
   };
+  const canUndo = game.history.some((t) => !aiTurn(t));
+
+  useEffect(() => {
+    if (!aiTurn(s)) return;
+    const level = aiLevel(s, s.toAct) ?? 3;
+    const id = setTimeout(() => commit((t) => act(t, chooseAction(t, level))), AI_DELAY_MS);
+    return () => clearTimeout(id);
+  });
 
   const { bigBlind } = s.config;
   const n = s.seats.length;
@@ -136,7 +152,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
           {cards && ` · Shoe ${cards.shoe.length}`}
         </span>
         <span class="spacer" />
-        <button type="button" class="ghost" onClick={undo} disabled={game.history.length === 0}>
+        <button type="button" class="ghost" onClick={undo} disabled={!canUndo}>
           Undo
         </button>
         <button
@@ -181,6 +197,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
             const wins = winnings(i);
             const hole = cards?.hole[i];
             const holding = hole && !p.out && !p.folded;
+            const level = aiLevel(s, i);
             const faceUp = holding && shown;
             const made = faceUp ? handOf(s, i) : null;
             // Cards sit on the table side of the seat: below seats at the top, above the rest.
@@ -216,7 +233,14 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
                     {p.name.slice(0, 1).toUpperCase()}
                   </div>
                   <div class="pseat-body">
-                    <div class="pseat-name">{p.name}</div>
+                    <div class="pseat-name">
+                      {level !== null && (
+                        <span class="ai-tag" title={`Computer, level ${level}`}>
+                          AI {level}
+                        </span>
+                      )}{' '}
+                      {p.name}
+                    </div>
                     <div class="pseat-chips">{p.chips}</div>
                     <div class="pseat-status">{made ? made.name : status}</div>
                   </div>
@@ -225,6 +249,11 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
                       <div class={`phole up${holeSide}`}>
                         <PlayingCard card={hole[0]} class="small" />
                         <PlayingCard card={hole[1]} class="small" />
+                      </div>
+                    ) : level !== null ? (
+                      <div class={`phole${holeSide}`} aria-hidden="true">
+                        <PlayingCard class="small" />
+                        <PlayingCard class="small tilt" />
                       </div>
                     ) : (
                       <button
@@ -271,7 +300,14 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
       </section>
 
       <footer class="poker-dock">
-        {s.phase === 'betting' && (
+        {aiTurn(s) && (
+          <div class="dock-row">
+            <p class="dock-title" role="status" aria-live="polite">
+              {s.seats[s.toAct].name} is thinking…
+            </p>
+          </div>
+        )}
+        {s.phase === 'betting' && !aiTurn(s) && (
           <ActionPanel
             key={panelKey}
             s={s}

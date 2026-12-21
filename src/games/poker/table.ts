@@ -40,6 +40,8 @@ export interface PokerConfig {
   rotateButton: boolean;
   /** Deal the cards in the app (no physical deck needed). Missing in older saves. */
   dealCards?: boolean;
+  /** Per seat: the computer's level (1–5) or null for a human. Missing = all human. */
+  ai?: (number | null)[];
 }
 
 /** Cards when the app deals them. Hole cards are secret: only the UI's reveal shows them. */
@@ -181,6 +183,14 @@ export function validateConfig(c: PokerConfig): string | null {
     return 'The big blind must be an even number of at least 2.';
   }
   if (c.bigBlind > c.startingChips) return 'The big blind cannot exceed the starting chips.';
+  if (c.ai?.some((l) => l !== null)) {
+    if (c.ai.length !== c.names.length) return 'Every seat needs to be a human or a computer.';
+    if (!c.dealCards) return 'Computer players need "Show cards": they cannot see a real deck.';
+    if (c.ai.some((l) => l !== null && !(Number.isInteger(l) && l >= 1 && l <= 5))) {
+      return 'Computer levels go from 1 to 5.';
+    }
+    if (c.ai.every((l) => l !== null)) return 'At least one player must be a human.';
+  }
   return null;
 }
 
@@ -519,6 +529,9 @@ export function nextHand(state: TableState, randInt: RandInt = cryptoRandInt): T
   startHand(s, dealer, randInt);
   return s;
 }
+
+/** The computer level of seat `i`, or null for a human. */
+export const aiLevel = (s: TableState, i: number): number | null => s.config.ai?.[i] ?? null;
 
 /** Seat `i`'s best hand with the board so far, once the flop is out (app-dealt cards only). */
 export function handOf(s: TableState, i: number): HandValue | null {

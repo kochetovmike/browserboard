@@ -1,6 +1,6 @@
 # browserboard
 
-Classic board games (checkers and chess) running entirely in your browser. Play the computer at five difficulty levels, or a friend on the same screen. There is also Nard (long backgammon) for two players, and a Texas Hold'em chip tracker for 2–8 players with a real deck of cards (or turn on "Show cards" and the app deals from a 6-deck shoe). No server, no sign-up; games are saved in your browser.
+Classic board games (checkers and chess) running entirely in your browser. Play the computer at five difficulty levels, or a friend on the same screen. There is also Nard (long backgammon) for two players, and a Texas Hold'em chip tracker for 2–8 players with a real deck of cards (or turn on "Show cards" and the app deals from a 6-deck shoe, and computer players at five levels can join). No server, no sign-up; games are saved in your browser.
 
 ## Install as an app
 
