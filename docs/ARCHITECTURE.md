@@ -1,6 +1,6 @@
 # browserboard — Architecture
 
-Status: **v0.1 implemented** (checkers and chess, AI with 5 levels, hot-seat play). Last updated 2026-11-03.
+Status: **v0.1 implemented** (checkers and chess, AI with 5 levels, hot-seat play), plus a Texas Hold'em chip tracker. Last updated 2026-12-21.
 
 ## 1. Goals and constraints
 
@@ -69,6 +69,16 @@ Move codes are the only move representation that crosses the worker boundary or 
 - Notation: `11-15`, `9x18x27`. FEN: `B:W21,22,K30:B1,2`.
 - Evaluation: material (man 100, king 160), advancement and centre tables, back-rank guard, a bonus for trading when ahead, and a king-hunt bonus in endgames.
 
+### Texas Hold'em (`src/games/poker`): a chip tracker, not a board game
+
+Poker is played with a real deck; the app replaces the chips. It does not use `Engine`, `GameDefinition`, the AI or `GameSession`, and is not in the `GAMES` registry: it has no positions, moves or hidden information to model, and humans decide who won.
+
+- `table.ts` is a pure, DOM-free state machine. Every operation (`newGame`, `act`, `award`, `nextHand`) returns a new `TableState` via `structuredClone`, so the UI keeps a history stack for undo.
+- 2–8 human players. Player 1 deals hand 1; the button then moves clockwise (optional), skipping busted players. The two seats after the button post the blinds (small blind = big blind / 2); heads-up, the dealer posts the small blind and acts first preflop.
+- No-limit betting: minimum raise = last full raise, a short all-in does not reopen raising for players who already acted, and the street ends when everyone still able to act has matched and acted. When at most one player can still act, betting stops and the hand goes to showdown.
+- `computePots` splits commitments into a main pot and side pots by all-in level. At showdown the players pick the winner(s) of each contested pot; a pot only one player is in is an uncalled bet and is returned. Split pots give odd chips to the winners closest to the left of the button.
+- UI: `ui/poker/` (setup, table, home card), route `#/poker` (continue) and `#/poker?new=1` (setup). The whole `{state, history}` is saved to `browserboard:v1:poker:game` after every action, so a reload or a closed tab resumes the hand.
+
 ### Chess (`src/games/chess`)
 
 - 0x88 board. Moves are packed ints: `from | to<<7 | promo<<14 | flags<<17`. Pseudo-legal generation plus a king-safety filter.
@@ -110,13 +120,14 @@ Move codes are the only move representation that crosses the worker boundary or 
 
 ## 8. UI
 
-- Routes: `#/` (game picker) and `#/play/<id>?mode=ai|hotseat&level=1..5&side=0|1[&resume=1]`. `App` keys `Play` on the route, so a new hash means a fresh session.
+- Routes: `#/` (game picker), `#/play/<id>?mode=ai|hotseat&level=1..5&side=0|1[&resume=1]` and `#/poker[?new=1]`. `App` keys `Play` on the route, so a new hash means a fresh session.
 - `Board` is game-agnostic. Each move has a _click path_ (`[from, ...hops, to]`):
   - Clicking a final square plays the move.
   - Clicking an intermediate hop narrows the choice (checkers multi-jumps).
   - Several moves with the same path (promotion) open a chooser.
 - The board flips automatically so the human's side is at the bottom in AI mode. A Flip button is always available.
 - Accessibility: interactive squares are focusable `role="button"` elements with labels like "e2, White pawn", operated with Enter or Space. Status updates use `aria-live`. Light and dark themes come from CSS custom properties.
+- `FullscreenButton` toggles the Fullscreen API (shown on the poker table). It is hidden where `document.fullscreenEnabled` is false, e.g. iPhone Safari.
 - Chess pieces are Unicode glyphs, with a solid glyph under an outline glyph for White. Checkers pieces are drawn in SVG.
 
 ## 9. Testing

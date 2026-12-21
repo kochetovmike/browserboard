@@ -1,6 +1,6 @@
 # browserboard
 
-Classic board games (checkers and chess) running entirely in your browser. Play the computer at five difficulty levels, or a friend on the same screen. No server, no sign-up; games are saved in your browser.
+Classic board games (checkers and chess) running entirely in your browser. Play the computer at five difficulty levels, or a friend on the same screen. There is also a Texas Hold'em chip tracker for 2–8 players with a real deck of cards. No server, no sign-up; games are saved in your browser.
 
 ## Development
 

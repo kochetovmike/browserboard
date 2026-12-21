@@ -8,8 +8,15 @@ import type { Mode } from '../session/storage';
  *   #/                                       game picker
  *   #/play/<gameId>?mode=ai&level=3&side=0   new game
  *   #/play/<gameId>?resume=1                 continue saved game
+ *   #/poker                                  continue the poker game (setup if none)
+ *   #/poker?new=1                            poker setup
  */
-export type Route = { name: 'home' } | PlayRoute;
+export type Route = { name: 'home' } | PlayRoute | PokerRoute;
+
+export interface PokerRoute {
+  name: 'poker';
+  setup: boolean;
+}
 
 export interface PlayRoute {
   name: 'play';
@@ -23,6 +30,7 @@ export interface PlayRoute {
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '');
   const [path, query = ''] = h.split('?');
+  if (path === '/poker') return { name: 'poker', setup: new URLSearchParams(query).has('new') };
   const m = /^\/play\/([a-z0-9-]+)$/.exec(path);
   if (!m) return { name: 'home' };
   const q = new URLSearchParams(query);

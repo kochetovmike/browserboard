@@ -9,6 +9,7 @@ import {
   savePrefs,
 } from '../session/storage';
 import { checkersPiece, chessPiece } from './pieces';
+import { PokerCard } from './poker/PokerCard';
 import { navigate, playHash } from './router';
 
 const ICONS: Record<string, () => preact.JSX.Element> = {
@@ -133,14 +134,15 @@ export function Home() {
       <header class="hero">
         <h1>browserboard</h1>
         <p class="muted">
-          Classic board games that run entirely in your browser. Play the computer or a friend on
-          the same screen. No sign-up, no server.
+          Classic games that run entirely in your browser. Play the computer or a friend on the same
+          screen, or run a poker night with real cards. No sign-up, no server.
         </p>
       </header>
       <div class="cards">
         {GAMES.map((g) => (
           <GameCard key={g.id} def={g} />
         ))}
+        <PokerCard />
       </div>
       <footer class="foot muted">Your games are saved in this browser only.</footer>
     </main>

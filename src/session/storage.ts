@@ -60,3 +60,21 @@ export interface SetupPrefs {
 }
 export const loadPrefs = (gameId: string) => read<SetupPrefs>(`prefs:${gameId}`);
 export const savePrefs = (gameId: string, p: SetupPrefs) => write(`prefs:${gameId}`, p);
+
+/** Poker keeps its own save: a table state plus the undo stack. */
+export interface SavedPoker<S> {
+  state: S;
+  history: S[];
+  savedAt: number;
+}
+export const loadPokerGame = <S>() => read<SavedPoker<S>>('poker:game');
+export const savePokerGame = <S>(g: SavedPoker<S>) => write('poker:game', g);
+
+export interface PokerSetupPrefs {
+  names: string[];
+  startingChips: number;
+  bigBlind: number;
+  rotateButton: boolean;
+}
+export const loadPokerPrefs = () => read<PokerSetupPrefs>('poker:prefs');
+export const savePokerPrefs = (p: PokerSetupPrefs) => write('poker:prefs', p);
