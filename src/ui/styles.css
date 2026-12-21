@@ -809,3 +809,194 @@ input[type="number"] {
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+/* ---------- Nard ---------- */
+.nard-layout {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+@media (max-width: 760px) {
+  .nard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.nard .play-header {
+  flex-wrap: wrap;
+}
+.nard-col {
+  max-width: 100%;
+}
+.nard-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #5a3b24;
+  box-shadow: var(--shadow);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nfield {
+  fill: #e9d6b0;
+}
+.nbar {
+  fill: #5a3b24;
+}
+.tri-a {
+  fill: #a65a3a;
+}
+.tri-b {
+  fill: #3f6b58;
+}
+.hit {
+  fill: transparent;
+}
+.npoint.interactive {
+  cursor: pointer;
+}
+.npoint:focus-visible {
+  outline: none;
+}
+.npoint:focus-visible .hit,
+.npoint.selected .hit {
+  fill: rgba(240, 200, 60, 0.28);
+}
+.npoint-num {
+  font-size: 13px;
+  font-weight: 600;
+  fill: #e9d6b0;
+  pointer-events: none;
+}
+.nchecker {
+  stroke-width: 2px;
+  pointer-events: none;
+}
+.nchecker.white {
+  fill: #f2ead8;
+  stroke: #b9ad94;
+}
+.nchecker.black {
+  fill: #2a2623;
+  stroke: #0e0d0c;
+}
+.nchecker.movable {
+  stroke: #f0c83c;
+  stroke-width: 4px;
+}
+.nstack {
+  font-size: 17px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.nstack.white {
+  fill: #1c1a18;
+}
+.nstack.black {
+  fill: #fbf8f1;
+}
+.ntarget {
+  fill: rgba(20, 60, 50, 0.6);
+  stroke: #fbf8f1;
+  stroke-width: 2px;
+  pointer-events: none;
+}
+.ntray {
+  fill: rgba(0, 0, 0, 0.25);
+}
+.ntray-target {
+  fill: rgba(240, 200, 60, 0.35);
+  stroke: #f0c83c;
+  stroke-width: 3px;
+}
+.noff.white {
+  fill: #f2ead8;
+}
+.noff.black {
+  fill: #2a2623;
+  stroke: #8a7f6f;
+}
+
+.dice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.die {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  overflow: visible;
+}
+.die.light .die-face {
+  fill: #fbf8f1;
+  stroke: #b9ad94;
+  stroke-width: 4px;
+}
+.die.light .die-pip {
+  fill: #1c1a18;
+}
+.die.dark .die-face {
+  fill: #2a2623;
+  stroke: #0e0d0c;
+  stroke-width: 4px;
+}
+.die.dark .die-pip {
+  fill: #fbf8f1;
+}
+.die.used {
+  opacity: 0.35;
+}
+.dice-left {
+  font-weight: 700;
+  color: var(--muted);
+}
+.nard-icon .die {
+  width: 40px;
+  height: 40px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .die.rolling {
+    animation: die-tumble 0.65s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .die.rolling + .die.rolling {
+    animation-name: die-tumble-b;
+    animation-duration: 0.75s;
+  }
+}
+@keyframes die-tumble {
+  0% {
+    transform: translateY(-14px) rotate(-200deg) scale(0.7);
+  }
+  60% {
+    transform: translateY(3px) rotate(15deg) scale(1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes die-tumble-b {
+  0% {
+    transform: translateY(-10px) rotate(240deg) scale(0.7);
+  }
+  60% {
+    transform: translateY(2px) rotate(-12deg) scale(1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.fullscreen {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+.fullscreen svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

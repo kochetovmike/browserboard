@@ -1,9 +1,9 @@
 import type { TableState } from '../../games/poker/table';
-import { loadPokerGame, type SavedPoker } from '../../session/storage';
+import { loadPokerGame, type SavedState } from '../../session/storage';
 import { PokerSetup } from './Setup';
 import { PokerTable } from './Table';
 
-export function loadPoker(): SavedPoker<TableState> | null {
+export function loadPoker(): SavedState<TableState> | null {
   const g = loadPokerGame<TableState>();
   if (!g?.state?.config || !Array.isArray(g.state.seats) || !Array.isArray(g.history)) return null;
   return g;

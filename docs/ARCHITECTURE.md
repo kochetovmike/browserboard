@@ -1,6 +1,6 @@
 # browserboard — Architecture
 
-Status: **v0.1 implemented** (checkers and chess, AI with 5 levels, hot-seat play), plus a Texas Hold'em chip tracker. Last updated 2026-12-21.
+Status: **v0.1 implemented** (checkers and chess, AI with 5 levels, hot-seat play), plus Nard (long backgammon, hot-seat) and a Texas Hold'em chip tracker. Last updated 2026-12-21.
 
 ## 1. Goals and constraints
 
@@ -69,6 +69,16 @@ Move codes are the only move representation that crosses the worker boundary or 
 - Notation: `11-15`, `9x18x27`. FEN: `B:W21,22,K30:B1,2`.
 - Evaluation: material (man 100, king 160), advancement and centre tables, back-rank guard, a bonus for trading when ahead, and a king-hunt bonus in endgames.
 
+### Nard (`src/games/nard`): Long Nardy, two players on one screen
+
+Dice make Nard a game of chance, which the deterministic `Engine` / alpha-beta AI does not model. Like poker it is a standalone module outside `GAMES`, with no computer opponent yet.
+
+- `nard.ts` is a pure state machine (`newGame`, `openingRoll`, `roll`, `play`, `endTurn`); dice values are arguments, so tests are deterministic. The board is 24 signed counts (White > 0, Black < 0). Both sides move counter-clockwise: White from its head on point 1, Black from point 13. A side's *path index* is its distance from its head.
+- Rules: no hitting (one checker holds a point); one checker off the head per turn, two on a first-turn 3-3, 4-4 or 6-6; no six-point block unless an enemy checker is already past it; bear off once all 15 are home, with an exact die or a larger one from the rearmost point. Winning before the opponent bears off any checker is a mars (2 points). The score carries over with "Play again".
+- Turns are played one die at a time. `legalSteps` keeps only steps after which the rest of the turn can still use the maximum number of dice (a memoised DFS), and enforces "play the larger die" when only one can be used.
+- Dice (`dice.ts`) come from `crypto.getRandomValues`, with bytes ≥ 252 rejected so every face is exactly 1/6.
+- UI: `ui/nard/` (SVG board, dice with a CSS tumble that respects reduced motion). Undo works step by step within the turn, until Done hands the dice over, so a roll can never be undone. `{state, history}` is saved to `browserboard:v1:nard:game` after every action.
+
 ### Texas Hold'em (`src/games/poker`): a chip tracker, not a board game
 
 Poker is played with a real deck; the app replaces the chips. It does not use `Engine`, `GameDefinition`, the AI or `GameSession`, and is not in the `GAMES` registry: it has no positions, moves or hidden information to model, and humans decide who won.
@@ -120,14 +130,14 @@ Poker is played with a real deck; the app replaces the chips. It does not use `E
 
 ## 8. UI
 
-- Routes: `#/` (game picker), `#/play/<id>?mode=ai|hotseat&level=1..5&side=0|1[&resume=1]` and `#/poker[?new=1]`. `App` keys `Play` on the route, so a new hash means a fresh session.
+- Routes: `#/` (game picker), `#/play/<id>?mode=ai|hotseat&level=1..5&side=0|1[&resume=1]` `#/poker[?new=1]` and `#/nard[?new=1]`. Every game page rewrites its address (`replaceHash`, no navigation) to the resumable form once its game is saved, e.g. `…&resume=1` or `#/nard`, so a reload or a lost connection reopens the same game. `App` keys `Play` on the route, so a new hash means a fresh session.
 - `Board` is game-agnostic. Each move has a _click path_ (`[from, ...hops, to]`):
   - Clicking a final square plays the move.
   - Clicking an intermediate hop narrows the choice (checkers multi-jumps).
   - Several moves with the same path (promotion) open a chooser.
 - The board flips automatically so the human's side is at the bottom in AI mode. A Flip button is always available.
 - Accessibility: interactive squares are focusable `role="button"` elements with labels like "e2, White pawn", operated with Enter or Space. Status updates use `aria-live`. Light and dark themes come from CSS custom properties.
-- `FullscreenButton` toggles the Fullscreen API (shown on the poker table). It is hidden where `document.fullscreenEnabled` is false, e.g. iPhone Safari.
+- `FullscreenButton` toggles the Fullscreen API and is in the header of every game page. It is hidden where `document.fullscreenEnabled` is false, e.g. iPhone Safari.
 - Chess pieces are Unicode glyphs, with a solid glyph under an outline glyph for White. Checkers pieces are drawn in SVG.
 
 ## 9. Testing

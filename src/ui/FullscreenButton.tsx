@@ -23,8 +23,20 @@ export function FullscreenButton() {
   };
 
   return (
-    <button type="button" class="ghost fullscreen" aria-pressed={on} onClick={toggle}>
-      {on ? 'Exit full screen' : 'Full screen'}
+    <button
+      type="button"
+      class="ghost fullscreen"
+      aria-label={on ? 'Exit full screen' : 'Full screen'}
+      title={on ? 'Exit full screen' : 'Full screen'}
+      onClick={toggle}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d={
+            on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
+          }
+        />
+      </svg>
     </button>
   );
 }

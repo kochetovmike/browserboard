@@ -10,8 +10,15 @@ import type { Mode } from '../session/storage';
  *   #/play/<gameId>?resume=1                 continue saved game
  *   #/poker                                  continue the poker game (setup if none)
  *   #/poker?new=1                            poker setup
+ *   #/nard                                   continue the nard game (new if none)
+ *   #/nard?new=1                             new nard game
  */
-export type Route = { name: 'home' } | PlayRoute | PokerRoute;
+export type Route = { name: 'home' } | PlayRoute | PokerRoute | NardRoute;
+
+export interface NardRoute {
+  name: 'nard';
+  fresh: boolean;
+}
 
 export interface PokerRoute {
   name: 'poker';
@@ -31,6 +38,7 @@ export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '');
   const [path, query = ''] = h.split('?');
   if (path === '/poker') return { name: 'poker', setup: new URLSearchParams(query).has('new') };
+  if (path === '/nard') return { name: 'nard', fresh: new URLSearchParams(query).has('new') };
   const m = /^\/play\/([a-z0-9-]+)$/.exec(path);
   if (!m) return { name: 'home' };
   const q = new URLSearchParams(query);
@@ -55,6 +63,11 @@ export const route = signal<Route>(parseHash(location.hash));
 window.addEventListener('hashchange', () => {
   route.value = parseHash(location.hash);
 });
+
+/** Change the address bar without a navigation, so a reload reopens `hash`. */
+export function replaceHash(hash: string): void {
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+}
 
 export function navigate(hash: string): void {
   if (location.hash === hash) route.value = parseHash(hash);

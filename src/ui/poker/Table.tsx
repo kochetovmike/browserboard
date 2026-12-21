@@ -10,7 +10,7 @@ import {
   potTotal,
   type TableState,
 } from '../../games/poker/table';
-import { type SavedPoker, savePokerGame } from '../../session/storage';
+import { type SavedState, savePokerGame } from '../../session/storage';
 import { FullscreenButton } from '../FullscreenButton';
 import { navigate } from '../router';
 
@@ -26,12 +26,12 @@ const STREET_HINT = {
 const potName = (s: TableState, k: number) =>
   s.pots.length === 1 ? 'Pot' : k === 0 ? 'Main pot' : `Side pot ${k}`;
 
-export function PokerTable({ initial }: { initial: SavedPoker<TableState> }) {
+export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
   const [game, setGame] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const s = game.state;
 
-  const store = (g: SavedPoker<TableState>) => {
+  const store = (g: SavedState<TableState>) => {
     setGame(g);
     savePokerGame(g);
     setError(null);

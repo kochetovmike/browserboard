@@ -11,6 +11,7 @@ import {
   validateConfig,
 } from '../../games/poker/table';
 import { loadPokerPrefs, savePokerGame, savePokerPrefs } from '../../session/storage';
+import { FullscreenButton } from '../FullscreenButton';
 import { navigate } from '../router';
 
 const placeholder = (i: number) => `Player ${i + 1}`;
@@ -52,6 +53,8 @@ export function PokerSetup() {
           ← Games
         </button>
         <h1>Texas Hold'em: new game</h1>
+        <span class="spacer" />
+        <FullscreenButton />
       </header>
 
       <form class="card" onSubmit={start}>

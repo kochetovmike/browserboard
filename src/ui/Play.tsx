@@ -3,8 +3,9 @@ import { type GameDefinition, type GameStatus, other, type Side } from '../core/
 import { GameSession } from '../session/GameSession';
 import { type GameConfig, loadSavedGame } from '../session/storage';
 import { Board } from './Board';
+import { FullscreenButton } from './FullscreenButton';
 import { PIECES } from './pieces';
-import { navigate, type PlayRoute } from './router';
+import { navigate, type PlayRoute, playHash, replaceHash } from './router';
 
 function createSession(def: GameDefinition, route: PlayRoute): GameSession {
   if (route.resume) {
@@ -36,8 +37,14 @@ export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) 
   const [session, setSession] = useState(() => createSession(def, route));
   useEffect(() => {
     session.begin();
+    // The session is saved after every move; point the address at the save so a reload
+    // (or a lost connection) resumes this game instead of starting a new one.
+    const c = session.config;
+    replaceHash(
+      playHash({ gameId: def.id, mode: c.mode, level: c.level, side: c.humanSide, resume: true }),
+    );
     return () => session.dispose();
-  }, [session]);
+  }, [session, def]);
 
   const cfg = session.config;
   const defaultFlip = cfg.mode === 'ai' ? cfg.humanSide !== def.board.bottomSide : false;
@@ -94,6 +101,8 @@ export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) 
           ← Games
         </button>
         <h1>{def.name}</h1>
+        <span class="spacer" />
+        <FullscreenButton />
       </header>
       <div class="play-layout">
         <section class="board-col" aria-label="Board">

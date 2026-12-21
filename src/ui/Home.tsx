@@ -8,6 +8,7 @@ import {
   type SetupPrefs,
   savePrefs,
 } from '../session/storage';
+import { NardCard } from './nard/NardCard';
 import { checkersPiece, chessPiece } from './pieces';
 import { PokerCard } from './poker/PokerCard';
 import { navigate, playHash } from './router';
@@ -142,6 +143,7 @@ export function Home() {
         {GAMES.map((g) => (
           <GameCard key={g.id} def={g} />
         ))}
+        <NardCard />
         <PokerCard />
       </div>
       <footer class="foot muted">Your games are saved in this browser only.</footer>
