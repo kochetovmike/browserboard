@@ -20,6 +20,18 @@
   --font-display: var(--font-body);
   --nard-frame: #5a3b24;
   --nard-field: #e9d6b0;
+  --nard-num: #e9d6b0;
+  --light-piece: #f2ead8;
+  --light-hi: #fbf8f1;
+  --light-edge: #b9ad94;
+  --light-ring: #d4c8ad;
+  --light-ink: #1c1a18;
+  --dark-piece: #2a2623;
+  --dark-edge: #0e0d0c;
+  --dark-ring: #4a4440;
+  --dark-ink: #fbf8f1;
+  --crown: #e0b23a;
+  --crown-edge: #8a6a12;
   --nard-tri-a: #a65a3a;
   --nard-tri-b: #3f6b58;
   --room-1: #24332d;
@@ -74,6 +86,7 @@
   --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --nard-frame: #3b2414;
   --nard-field: #f3e8cc;
+  --nard-num: #f3e8cc;
   --nard-tri-a: #8b1e1e;
   --nard-tri-b: #1f2f27;
   --room-1: #3a2416;
@@ -87,6 +100,56 @@
   --gold: #d9b04f;
   color-scheme: light;
 }
+/* Cyberpunk: near-black violet, neon magenta and cyan, monospace type. Pieces are
+   cyan (light side) and magenta (dark side) so they read on the dark board. */
+:root[data-style="cyberpunk"] {
+  --bg: #07050f;
+  --surface: #120b24;
+  --text: #e6f6ff;
+  --muted: #9a94c4;
+  --border: #2e2158;
+  --accent: #ff2bd6;
+  --accent-text: #14001a;
+  --sq-light: #241c4a;
+  --sq-dark: #0e0a24;
+  --hl-last: rgba(0, 229, 255, 0.28);
+  --hl-selected: rgba(255, 43, 214, 0.45);
+  --hl-target: rgba(0, 229, 255, 0.6);
+  --hl-alert: rgba(255, 60, 60, 0.6);
+  --coord-on-light: #00e5ff;
+  --coord-on-dark: #ff6be4;
+  --shadow: 0 0 0 1px rgba(0, 229, 255, 0.14), 0 0 26px rgba(255, 43, 214, 0.14);
+  --radius: 4px;
+  --font-body: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --font-display: Bahnschrift, "DIN Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --nard-frame: #0b0820;
+  --nard-field: #130e2e;
+  --nard-num: #7ff6ff;
+  --nard-tri-a: #a3158c;
+  --nard-tri-b: #00849c;
+  --room-1: #1c0b38;
+  --room-2: #04020a;
+  --felt-1: #1d1658;
+  --felt-2: #0a0624;
+  --rail: #240b38;
+  --rail-trim: #00e5ff;
+  --card-back-1: #ff2bd6;
+  --card-back-2: #6d0d5e;
+  --gold: #f5ff3b;
+  --light-piece: #00e5ff;
+  --light-hi: #7ff6ff;
+  --light-edge: #c8fbff;
+  --light-ring: #00a3bd;
+  --light-ink: #031319;
+  --dark-piece: #ff2bd6;
+  --dark-edge: #ffa6ef;
+  --dark-ring: #a3108a;
+  --dark-ink: #1a0016;
+  --crown: #f5ff3b;
+  --crown-edge: #7a7f00;
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -237,6 +300,8 @@ select {
 }
 .segmented label:last-of-type span {
   border-radius: 0 8px 8px 0;
+}
+.segmented label:not(:first-of-type) span {
   border-left: 0;
 }
 .segmented input:checked + span {
@@ -340,11 +405,11 @@ select {
 }
 .chess-0,
 .checkers-1 {
-  background: #f7f3ea;
+  background: var(--light-piece);
 }
 .chess-1,
 .checkers-0 {
-  background: #2a2623;
+  background: var(--dark-piece);
 }
 
 .board-wrap {
@@ -419,14 +484,14 @@ select {
   pointer-events: none;
 }
 .chess-piece.white .fill {
-  fill: #fbf8f1;
+  fill: var(--light-hi);
 }
 .chess-piece.white .ink {
-  fill: #1c1a18;
+  fill: var(--light-ink);
 }
 .chess-piece.black .fill {
-  fill: #1c1a18;
-  stroke: #fbf8f1;
+  fill: var(--dark-piece);
+  stroke: var(--dark-ink);
   stroke-width: 1px;
   paint-order: stroke;
 }
@@ -441,28 +506,28 @@ select {
   fill: rgba(0, 0, 0, 0.35);
 }
 .checker.black .body {
-  fill: #2a2623;
-  stroke: #0e0d0c;
+  fill: var(--dark-piece);
+  stroke: var(--dark-edge);
   stroke-width: 2px;
 }
 .checker.black .ring {
   fill: none;
-  stroke: #4a4440;
+  stroke: var(--dark-ring);
   stroke-width: 3px;
 }
 .checker.white .body {
-  fill: #f2ead8;
-  stroke: #b9ad94;
+  fill: var(--light-piece);
+  stroke: var(--light-edge);
   stroke-width: 2px;
 }
 .checker.white .ring {
   fill: none;
-  stroke: #d4c8ad;
+  stroke: var(--light-ring);
   stroke-width: 3px;
 }
 .checker .crown {
-  fill: #e0b23a;
-  stroke: #8a6a12;
+  fill: var(--crown);
+  stroke: var(--crown-edge);
   stroke-width: 2px;
   stroke-linejoin: round;
 }
@@ -1106,7 +1171,7 @@ input[type="number"] {
 .npoint-num {
   font-size: 13px;
   font-weight: 600;
-  fill: var(--nard-field);
+  fill: var(--nard-num);
   pointer-events: none;
 }
 .nchecker {
@@ -1114,15 +1179,15 @@ input[type="number"] {
   pointer-events: none;
 }
 .nchecker.white {
-  fill: #f2ead8;
-  stroke: #b9ad94;
+  fill: var(--light-piece);
+  stroke: var(--light-edge);
 }
 .nchecker.black {
-  fill: #2a2623;
-  stroke: #0e0d0c;
+  fill: var(--dark-piece);
+  stroke: var(--dark-edge);
 }
 .nchecker.movable {
-  stroke: #f0c83c;
+  stroke: var(--gold);
   stroke-width: 4px;
 }
 .nstack {
@@ -1131,10 +1196,10 @@ input[type="number"] {
   pointer-events: none;
 }
 .nstack.white {
-  fill: #1c1a18;
+  fill: var(--light-ink);
 }
 .nstack.black {
-  fill: #fbf8f1;
+  fill: var(--dark-ink);
 }
 .ntarget {
   fill: rgba(20, 60, 50, 0.6);
@@ -1147,14 +1212,14 @@ input[type="number"] {
 }
 .ntray-target {
   fill: rgba(240, 200, 60, 0.35);
-  stroke: #f0c83c;
+  stroke: var(--gold);
   stroke-width: 3px;
 }
 .noff.white {
-  fill: #f2ead8;
+  fill: var(--light-piece);
 }
 .noff.black {
-  fill: #2a2623;
+  fill: var(--dark-piece);
   stroke: #8a7f6f;
 }
 
@@ -1171,20 +1236,20 @@ input[type="number"] {
   overflow: visible;
 }
 .die.light .die-face {
-  fill: #fbf8f1;
-  stroke: #b9ad94;
+  fill: var(--light-hi);
+  stroke: var(--light-edge);
   stroke-width: 4px;
 }
 .die.light .die-pip {
-  fill: #1c1a18;
+  fill: var(--light-ink);
 }
 .die.dark .die-face {
-  fill: #2a2623;
-  stroke: #0e0d0c;
+  fill: var(--dark-piece);
+  stroke: var(--dark-edge);
   stroke-width: 4px;
 }
 .die.dark .die-pip {
-  fill: #fbf8f1;
+  fill: var(--dark-ink);
 }
 .die.used {
   opacity: 0.35;
@@ -1244,6 +1309,12 @@ input[type="number"] {
   stroke-linejoin: round;
 }
 
+:root[data-style="cyberpunk"] h1,
+:root[data-style="cyberpunk"] h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 /* ---------- Classic style: component overrides ---------- */
 :root[data-style="classic"] .poker-full {
   --surface: #2a1a10;
@@ -1258,6 +1329,65 @@ input[type="number"] {
 }
 
 .style-switch {
-  max-width: 240px;
+  max-width: 360px;
   margin: 0 0 20px auto;
+}
+
+/* ---------- Cyberpunk style: component overrides ---------- */
+:root[data-style="cyberpunk"] body {
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+:root[data-style="cyberpunk"] .hero h1 {
+  color: #fff;
+  text-shadow:
+    0 0 6px #ff2bd6,
+    0 0 22px rgba(0, 229, 255, 0.7);
+}
+:root[data-style="cyberpunk"] button.primary {
+  box-shadow: 0 0 14px rgba(255, 43, 214, 0.55);
+}
+:root[data-style="cyberpunk"] .board,
+:root[data-style="cyberpunk"] .nard-board {
+  box-shadow:
+    0 0 0 1px rgba(0, 229, 255, 0.45),
+    0 0 34px rgba(0, 229, 255, 0.22);
+}
+:root[data-style="cyberpunk"] .checker .body,
+:root[data-style="cyberpunk"] .nchecker,
+:root[data-style="cyberpunk"] .chess-piece text {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+:root[data-style="cyberpunk"] .checker.white,
+:root[data-style="cyberpunk"] .nchecker.white,
+:root[data-style="cyberpunk"] .chess-piece.white {
+  color: #00e5ff;
+}
+:root[data-style="cyberpunk"] .checker.black,
+:root[data-style="cyberpunk"] .nchecker.black,
+:root[data-style="cyberpunk"] .chess-piece.black {
+  color: #ff2bd6;
+}
+:root[data-style="cyberpunk"] .poker-full {
+  --surface: #120a26;
+  --border: rgba(0, 229, 255, 0.28);
+}
+:root[data-style="cyberpunk"] .poker-dock {
+  background: rgba(8, 4, 20, 0.94);
+}
+:root[data-style="cyberpunk"] .pseat {
+  background: rgba(10, 6, 26, 0.92);
+  border-color: rgba(255, 43, 214, 0.35);
+}
+:root[data-style="cyberpunk"] .ptable-felt {
+  background:
+    linear-gradient(rgba(0, 229, 255, 0.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(0, 229, 255, 0.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(ellipse at 50% 42%, var(--felt-1), var(--felt-2) 78%);
+}
+:root[data-style="cyberpunk"] .caption {
+  fill: #7ff6ff;
+  opacity: 0.4;
 }

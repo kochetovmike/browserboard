@@ -8,6 +8,7 @@ import { loadStyle, saveStyle } from '../session/storage';
 export const STYLES = [
   { id: 'modern', name: 'Modern' },
   { id: 'classic', name: 'Classic' },
+  { id: 'cyberpunk', name: 'Cyberpunk' },
 ] as const;
 
 export type StyleId = (typeof STYLES)[number]['id'];
