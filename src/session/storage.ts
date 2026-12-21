@@ -60,3 +60,24 @@ export interface SetupPrefs {
 }
 export const loadPrefs = (gameId: string) => read<SetupPrefs>(`prefs:${gameId}`);
 export const savePrefs = (gameId: string, p: SetupPrefs) => write(`prefs:${gameId}`, p);
+
+/** Poker and nard keep their own save: the current state plus an undo stack. */
+export interface SavedState<S> {
+  state: S;
+  history: S[];
+  savedAt: number;
+}
+export const loadPokerGame = <S>() => read<SavedState<S>>('poker:game');
+export const savePokerGame = <S>(g: SavedState<S>) => write('poker:game', g);
+
+export const loadNardGame = <S>() => read<SavedState<S>>('nard:game');
+export const saveNardGame = <S>(g: SavedState<S>) => write('nard:game', g);
+
+export interface PokerSetupPrefs {
+  names: string[];
+  startingChips: number;
+  bigBlind: number;
+  rotateButton: boolean;
+}
+export const loadPokerPrefs = () => read<PokerSetupPrefs>('poker:prefs');
+export const savePokerPrefs = (p: PokerSetupPrefs) => write('poker:prefs', p);

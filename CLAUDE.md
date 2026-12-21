@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-browserboard is a fully client-side board games site (checkers and chess) with AI opponents at five difficulty levels and same-window hot-seat play. It is deployed as a static site to free GitHub Pages. The design and its reasons are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); keep that file in sync when an architectural decision changes.
+browserboard is a fully client-side games site: checkers and chess with AI opponents at five difficulty levels and same-window hot-seat play, plus Nard (long backgammon, hot-seat) and a Texas Hold'em chip tracker for playing with a real deck. It is deployed as a static site to free GitHub Pages. The design and its reasons are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); keep that file in sync when an architectural decision changes.
 
 Stack: TypeScript (strict) · Vite · Preact + @preact/signals · SVG boards · Vitest · Biome · npm.
 
@@ -31,11 +31,16 @@ CI ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) runs lint, tes
 - **Worker boundary:** only plain data crosses it: start position string, move _codes_ (UCI / PDN) and `AiLevel`. The worker replays moves to get repetition history. Aborting means terminating the worker (`AiClient.reset`), and `GameSession`'s generation token discards late replies.
 - **Players are interchangeable** (`Player.requestMove` is async). `GameSession` must not special-case player types beyond constructing them.
 - **The generic board relies on `BoardGeometry`:** a move's `movePath` is the click sequence. Click handling lives in the pure, unit-tested `resolveClick` ([src/ui/moveInput.ts](src/ui/moveInput.ts)): a square that ends some routes but continues others, or moves sharing a path (promotion), go to a chooser via `choiceLabel`. The optional `jumpedSquare` drives the mid-jump preview. Non-playable squares have id `-1`, so guard any `sq === x` comparison with `sq >= 0`.
-- **Adding a game** means a new `src/games/<id>/` folder (engine + `GameDefinition`), an entry in `src/games/registry.ts`, and a renderer in `PIECES` (`src/ui/pieces.tsx`).
+- **Adding a board game** means a new `src/games/<id>/` folder (engine + `GameDefinition`), an entry in `src/games/registry.ts`, and a renderer in `PIECES` (`src/ui/pieces.tsx`).
+- **Nard is separate too:** dice do not fit `Engine`/alpha-beta. `src/games/nard/nard.ts` is a pure state machine with dice passed in (`dice.ts` is the only randomness). UI in `src/ui/nard/`, route `#/nard`.
+- **Reload must resume:** every game page saves after each action and calls `replaceHash` with its resumable address. Keep that when adding a game page, and put `FullscreenButton` in its header.
+- **Poker is separate:** `src/games/poker/table.ts` is its own immutable state machine (no `Engine`, AI, `GameSession` or registry entry). Its UI is `src/ui/poker/`, its route `#/poker`, and it saves `{state, history}` to localStorage after every action.
 - **GitHub Pages:** use hash routing only and keep `base: './'`. Pages cannot set COOP/COEP headers, so `SharedArrayBuffer` is unavailable. `localStorage` keys must keep the `browserboard:v1:` prefix because the origin is shared with the owner's other Pages sites. Bump the version if the save format changes.
 
 ## Correctness expectations
 
 - Move-generation changes must keep the perft tests passing (`chess.test.ts`, `checkers.test.ts`).
+- Nard rule changes must keep `nard.test.ts` passing (head rule, blocks, use-most-dice, bearing off).
+- Poker betting changes must keep `table.test.ts` passing, including chip conservation (`totalChips`) and side pots.
 - Checkers follows American / English rules: mandatory capture, men move and capture forward only, short kings, crowning ends a capture. Square ids are PDN squares minus one, and Black (side 0) moves first from squares 1–12.
 - Side 0 always moves first (White in chess, Black in checkers). `GameDefinition.sideNames` maps sides to names.
