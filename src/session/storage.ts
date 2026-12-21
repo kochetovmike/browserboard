@@ -81,3 +81,7 @@ export interface PokerSetupPrefs {
 }
 export const loadPokerPrefs = () => read<PokerSetupPrefs>('poker:prefs');
 export const savePokerPrefs = (p: PokerSetupPrefs) => write('poker:prefs', p);
+
+/** Site-wide visual style id (see ui/theme.ts). */
+export const loadStyle = () => read<string>('style');
+export const saveStyle = (id: string) => write('style', id);

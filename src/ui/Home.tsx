@@ -12,6 +12,7 @@ import { NardCard } from './nard/NardCard';
 import { checkersPiece, chessPiece } from './pieces';
 import { PokerCard } from './poker/PokerCard';
 import { navigate, playHash } from './router';
+import { STYLES, setStyle, style } from './theme';
 
 const ICONS: Record<string, () => preact.JSX.Element> = {
   chess: () => (
@@ -132,6 +133,20 @@ function GameCard({ def }: { def: GameDefinition }) {
 export function Home() {
   return (
     <main class="home">
+      <fieldset class="segmented style-switch">
+        <legend>Style</legend>
+        {STYLES.map((st) => (
+          <label key={st.id}>
+            <input
+              type="radio"
+              name="site-style"
+              checked={style.value === st.id}
+              onChange={() => setStyle(st.id)}
+            />
+            <span>{st.name}</span>
+          </label>
+        ))}
+      </fieldset>
       <header class="hero">
         <h1>browserboard</h1>
         <p class="muted">
