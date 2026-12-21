@@ -8,6 +8,7 @@ import {
   type SetupPrefs,
   savePrefs,
 } from '../session/storage';
+import { InstallNote } from './InstallNote';
 import { NardCard } from './nard/NardCard';
 import { checkersPiece, chessPiece } from './pieces';
 import { PokerCard } from './poker/PokerCard';
@@ -133,20 +134,23 @@ function GameCard({ def }: { def: GameDefinition }) {
 export function Home() {
   return (
     <main class="home">
-      <fieldset class="segmented style-switch">
-        <legend>Style</legend>
-        {STYLES.map((st) => (
-          <label key={st.id}>
-            <input
-              type="radio"
-              name="site-style"
-              checked={style.value === st.id}
-              onChange={() => setStyle(st.id)}
-            />
-            <span>{st.name}</span>
-          </label>
-        ))}
-      </fieldset>
+      <div class="home-top">
+        <InstallNote />
+        <fieldset class="segmented style-switch">
+          <legend>Style</legend>
+          {STYLES.map((st) => (
+            <label key={st.id}>
+              <input
+                type="radio"
+                name="site-style"
+                checked={style.value === st.id}
+                onChange={() => setStyle(st.id)}
+              />
+              <span>{st.name}</span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
       <header class="hero">
         <h1>browserboard</h1>
         <p class="muted">
@@ -161,7 +165,15 @@ export function Home() {
         <NardCard />
         <PokerCard />
       </div>
-      <footer class="foot muted">Your games are saved in this browser only.</footer>
+      <footer class="foot muted">
+        <p>Your games are saved in this browser only.</p>
+        <p>
+          MIT license · © 2026{' '}
+          <a href="https://kochetovmike.github.io/" target="_blank" rel="noopener">
+            Michael Kochetov
+          </a>
+        </p>
+      </footer>
     </main>
   );
 }

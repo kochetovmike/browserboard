@@ -1315,6 +1315,87 @@ input[type="number"] {
   letter-spacing: 0.06em;
 }
 
+/* ---------- Install note (home page) ---------- */
+.install-note {
+  position: relative;
+  font-size: 0.85rem;
+}
+.install-note > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.install-note > summary::-webkit-details-marker {
+  display: none;
+}
+.install-note > summary:hover,
+.install-note[open] > summary {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.install-note > summary svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow:
+    var(--shadow),
+    0 12px 32px rgba(0, 0, 0, 0.18);
+  color: var(--muted);
+}
+.install-pop p {
+  margin: 0 0 10px;
+}
+.install-pop .install-hint {
+  color: var(--text);
+  font-weight: 600;
+}
+.install-pop > button {
+  margin-bottom: 10px;
+}
+.install-pop ul {
+  margin: 0;
+  padding: 10px 0 0 1.1em;
+  border-top: 1px solid var(--border);
+}
+.install-pop li + li {
+  margin-top: 4px;
+}
+.foot p {
+  margin: 0 0 4px;
+}
+.foot a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.foot a:hover {
+  color: var(--accent);
+}
+
 /* ---------- Classic style: component overrides ---------- */
 :root[data-style="classic"] .poker-full {
   --surface: #2a1a10;
@@ -1328,9 +1409,17 @@ input[type="number"] {
   letter-spacing: 0;
 }
 
+.home-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
 .style-switch {
-  max-width: 360px;
-  margin: 0 0 20px auto;
+  width: 360px;
+  max-width: 100%;
 }
 
 /* ---------- Cyberpunk style: component overrides ---------- */

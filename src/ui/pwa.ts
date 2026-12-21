@@ -1,10 +1,41 @@
+import { signal } from '@preact/signals';
+
+/** Chromium's install prompt event (not in the TypeScript DOM library). */
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+/** The browser's own install dialog, when it offers one (Chrome, Edge, Samsung Internet). */
+export const installPrompt = signal<BeforeInstallPromptEvent | null>(null);
+
+/** True when running as the installed app, or right after installing it. */
+export const installed = signal(
+  typeof window !== 'undefined' &&
+    (window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true),
+);
+
 /**
  * Registers the generated service worker (production builds only: `vite dev` has no
  * sw.js), which makes the site installable and playable offline. An installed app can
  * stay open for days, so it also checks for a new deploy whenever it comes back to the
  * foreground; the new version is used from the next launch.
+ *
+ * It also keeps the browser's install prompt, which fires once early on, for the
+ * "Install as app" note on the home page.
  */
 export function registerServiceWorker(): void {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt.value = e as BeforeInstallPromptEvent;
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt.value = null;
+    installed.value = true;
+  });
+
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => {
     navigator.serviceWorker
@@ -18,4 +49,13 @@ export function registerServiceWorker(): void {
         /* unsupported context (e.g. private mode): the site still works online */
       });
   });
+}
+
+/** Opens the browser's install dialog. */
+export async function promptInstall(): Promise<void> {
+  const e = installPrompt.value;
+  if (!e) return;
+  await e.prompt();
+  await e.userChoice.catch(() => undefined);
+  installPrompt.value = null;
 }

@@ -149,6 +149,7 @@ Poker is played with a real deck; the app replaces the chips. It does not use `E
 - Strategy: precache the whole build on install (about 140 kB), then serve cache-first, so the app starts and plays offline, AI worker included. A new worker activates at once and deletes older `browserboard-*` caches only (the Pages origin is shared with the owner's other sites); open pages switch on their next launch. `ignoreVary` is needed because module scripts are CORS requests and hosts may send `Vary: Origin`.
 - `src/ui/pwa.ts` registers it in production builds only (`vite dev` has no worker) and calls `update()` whenever the app returns to the foreground, since an installed app may stay open for days.
 - Each style also sets the `theme-color` meta, which colours the installed app's title bar.
+- The home page has an "Install as app" note (`ui/InstallNote.tsx`): a popover with the command for the visitor's browser (`detectPlatform` in `ui/installHint.ts`, unit-tested) and the list for every platform. Where Chromium fires `beforeinstallprompt` (kept in a signal by `ui/pwa.ts`, since it fires once early) it adds an "Install now" button that opens the browser's own dialog. It is hidden when running as the installed app.
 
 ## 9. Testing
 
