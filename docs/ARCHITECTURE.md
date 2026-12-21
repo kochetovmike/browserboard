@@ -87,7 +87,7 @@ Poker is played with a real deck; the app replaces the chips. It does not use `E
 - 2–8 human players. Player 1 deals hand 1; the button then moves clockwise (optional), skipping busted players. The two seats after the button post the blinds (small blind = big blind / 2); heads-up, the dealer posts the small blind and acts first preflop.
 - No-limit betting: minimum raise = last full raise, a short all-in does not reopen raising for players who already acted, and the street ends when everyone still able to act has matched and acted. When at most one player can still act, betting stops and the hand goes to showdown.
 - `computePots` splits commitments into a main pot and side pots by all-in level. At showdown the players pick the winner(s) of each contested pot; a pot only one player is in is an uncalled bet and is returned. Split pots give odd chips to the winners closest to the left of the button.
-- UI: `ui/poker/` (setup, table, home card), route `#/poker` (continue) and `#/poker?new=1` (setup). The whole `{state, history}` is saved to `browserboard:v1:poker:game` after every action, so a reload or a closed tab resumes the hand.
+- UI: `ui/poker/` (setup, full-screen table, home card), route `#/poker` (continue) and `#/poker?new=1` (setup). The whole `{state, history}` is saved to `browserboard:v1:poker:game` after every action, so a reload or a closed tab resumes the hand.
 
 ### Chess (`src/games/chess`)
 
@@ -137,7 +137,9 @@ Poker is played with a real deck; the app replaces the chips. It does not use `E
   - Several moves with the same path (promotion) open a chooser.
 - The board flips automatically so the human's side is at the bottom in AI mode. A Flip button is always available.
 - Accessibility: interactive squares are focusable `role="button"` elements with labels like "e2, White pawn", operated with Enter or Space. Status updates use `aria-live`. Light and dark themes come from CSS custom properties.
-- `FullscreenButton` toggles the Fullscreen API and is in the header of every game page. It is hidden where `document.fullscreenEnabled` is false, e.g. iPhone Safari.
+- `FullscreenButton` toggles the Fullscreen API and is in the header of every game page.
+- **Styles:** a Modern / Classic / Cyberpunk switch on the home page applies to every game. `ui/theme.ts` only sets `data-style` on `<html>` (before the first render, saved as `browserboard:v1:style`); all colours and fonts are CSS custom properties in `styles.css`, overridden under `:root[data-style="classic"]` and `:root[data-style="cyberpunk"]`. Piece and dice colours are role tokens (`--light-piece`, `--dark-piece`, their edge / ring / ink, `--crown`) so a style can recolour every game's pieces at once. Classic is parchment with serif type, a green tournament board, ivory and burgundy nard points and a casino-felt poker table. Cyberpunk is near-black violet with a faint grid, monospace type, neon glows, cyan (light side) and magenta (dark side) pieces and a neon poker table. Both keep one palette in light and dark mode.
+- **Poker** fills the whole viewport like a game table: seats sit round an oval (`--cx`/`--cy` per seat, radii `--rx`/`--ry` in CSS so portrait screens pull them in), bets in front of each seat, board cards and pot in the middle, a large action dock at the bottom and the hand history in a drawer. It is hidden where `document.fullscreenEnabled` is false, e.g. iPhone Safari.
 - Chess pieces are Unicode glyphs, with a solid glyph under an outline glyph for White. Checkers pieces are drawn in SVG.
 
 ## 9. Testing

@@ -16,6 +16,33 @@
   --coord-on-dark: #ecd9b9;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);
   --radius: 12px;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-body);
+  --nard-frame: #5a3b24;
+  --nard-field: #e9d6b0;
+  --nard-num: #e9d6b0;
+  --light-piece: #f2ead8;
+  --light-hi: #fbf8f1;
+  --light-edge: #b9ad94;
+  --light-ring: #d4c8ad;
+  --light-ink: #1c1a18;
+  --dark-piece: #2a2623;
+  --dark-edge: #0e0d0c;
+  --dark-ring: #4a4440;
+  --dark-ink: #fbf8f1;
+  --crown: #e0b23a;
+  --crown-edge: #8a6a12;
+  --nard-tri-a: #a65a3a;
+  --nard-tri-b: #3f6b58;
+  --room-1: #24332d;
+  --room-2: #0d1411;
+  --felt-1: #2f7a5a;
+  --felt-2: #1a4f3a;
+  --rail: #5a3b24;
+  --rail-trim: #7d5638;
+  --card-back-1: #8c2f2f;
+  --card-back-2: #a63c3c;
+  --gold: #f0c24b;
   color-scheme: light;
 }
 
@@ -37,6 +64,92 @@
   }
 }
 
+/* Classic: parchment, serif type, a green tournament board, ivory and burgundy nard
+   points and a casino table. It keeps one palette in light and dark mode. */
+:root[data-style="classic"] {
+  --bg: #efe5cf;
+  --surface: #fbf6ea;
+  --text: #2b1d12;
+  --muted: #6f5c45;
+  --border: #d6c29c;
+  --accent: #7a2430;
+  --accent-text: #fff8ec;
+  --sq-light: #eeeed2;
+  --sq-dark: #769656;
+  --coord-on-light: #769656;
+  --coord-on-dark: #eeeed2;
+  --hl-selected: rgba(122, 36, 48, 0.4);
+  --hl-target: rgba(60, 20, 20, 0.4);
+  --shadow: 0 1px 0 rgba(60, 40, 20, 0.08), 0 6px 18px rgba(60, 40, 20, 0.14);
+  --radius: 6px;
+  --font-body: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --nard-frame: #3b2414;
+  --nard-field: #f3e8cc;
+  --nard-num: #f3e8cc;
+  --nard-tri-a: #8b1e1e;
+  --nard-tri-b: #1f2f27;
+  --room-1: #3a2416;
+  --room-2: #140b06;
+  --felt-1: #148a4e;
+  --felt-2: #07401f;
+  --rail: #4a2a14;
+  --rail-trim: #c9a24a;
+  --card-back-1: #1d3f8f;
+  --card-back-2: #2c58b8;
+  --gold: #d9b04f;
+  color-scheme: light;
+}
+/* Cyberpunk: near-black violet, neon magenta and cyan, monospace type. Pieces are
+   cyan (light side) and magenta (dark side) so they read on the dark board. */
+:root[data-style="cyberpunk"] {
+  --bg: #07050f;
+  --surface: #120b24;
+  --text: #e6f6ff;
+  --muted: #9a94c4;
+  --border: #2e2158;
+  --accent: #ff2bd6;
+  --accent-text: #14001a;
+  --sq-light: #241c4a;
+  --sq-dark: #0e0a24;
+  --hl-last: rgba(0, 229, 255, 0.28);
+  --hl-selected: rgba(255, 43, 214, 0.45);
+  --hl-target: rgba(0, 229, 255, 0.6);
+  --hl-alert: rgba(255, 60, 60, 0.6);
+  --coord-on-light: #00e5ff;
+  --coord-on-dark: #ff6be4;
+  --shadow: 0 0 0 1px rgba(0, 229, 255, 0.14), 0 0 26px rgba(255, 43, 214, 0.14);
+  --radius: 4px;
+  --font-body: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --font-display: Bahnschrift, "DIN Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --nard-frame: #0b0820;
+  --nard-field: #130e2e;
+  --nard-num: #7ff6ff;
+  --nard-tri-a: #a3158c;
+  --nard-tri-b: #00849c;
+  --room-1: #1c0b38;
+  --room-2: #04020a;
+  --felt-1: #1d1658;
+  --felt-2: #0a0624;
+  --rail: #240b38;
+  --rail-trim: #00e5ff;
+  --card-back-1: #ff2bd6;
+  --card-back-2: #6d0d5e;
+  --gold: #f5ff3b;
+  --light-piece: #00e5ff;
+  --light-hi: #7ff6ff;
+  --light-edge: #c8fbff;
+  --light-ring: #00a3bd;
+  --light-ink: #031319;
+  --dark-piece: #ff2bd6;
+  --dark-edge: #ffa6ef;
+  --dark-ring: #a3108a;
+  --dark-ink: #1a0016;
+  --crown: #f5ff3b;
+  --crown-edge: #7a7f00;
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -46,16 +159,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font:
-    16px / 1.5 system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font: 16px / 1.5 var(--font-body);
 }
 
 h1,
 h2 {
+  font-family: var(--font-display);
   margin: 0;
   line-height: 1.2;
 }
@@ -191,6 +300,8 @@ select {
 }
 .segmented label:last-of-type span {
   border-radius: 0 8px 8px 0;
+}
+.segmented label:not(:first-of-type) span {
   border-left: 0;
 }
 .segmented input:checked + span {
@@ -294,11 +405,11 @@ select {
 }
 .chess-0,
 .checkers-1 {
-  background: #f7f3ea;
+  background: var(--light-piece);
 }
 .chess-1,
 .checkers-0 {
-  background: #2a2623;
+  background: var(--dark-piece);
 }
 
 .board-wrap {
@@ -373,14 +484,14 @@ select {
   pointer-events: none;
 }
 .chess-piece.white .fill {
-  fill: #fbf8f1;
+  fill: var(--light-hi);
 }
 .chess-piece.white .ink {
-  fill: #1c1a18;
+  fill: var(--light-ink);
 }
 .chess-piece.black .fill {
-  fill: #1c1a18;
-  stroke: #fbf8f1;
+  fill: var(--dark-piece);
+  stroke: var(--dark-ink);
   stroke-width: 1px;
   paint-order: stroke;
 }
@@ -395,28 +506,28 @@ select {
   fill: rgba(0, 0, 0, 0.35);
 }
 .checker.black .body {
-  fill: #2a2623;
-  stroke: #0e0d0c;
+  fill: var(--dark-piece);
+  stroke: var(--dark-edge);
   stroke-width: 2px;
 }
 .checker.black .ring {
   fill: none;
-  stroke: #4a4440;
+  stroke: var(--dark-ring);
   stroke-width: 3px;
 }
 .checker.white .body {
-  fill: #f2ead8;
-  stroke: #b9ad94;
+  fill: var(--light-piece);
+  stroke: var(--light-edge);
   stroke-width: 2px;
 }
 .checker.white .ring {
   fill: none;
-  stroke: #d4c8ad;
+  stroke: var(--light-ring);
   stroke-width: 3px;
 }
 .checker .crown {
-  fill: #e0b23a;
-  stroke: #8a6a12;
+  fill: var(--crown);
+  stroke: var(--crown-edge);
   stroke-width: 2px;
   stroke-linejoin: round;
 }
@@ -518,17 +629,6 @@ select {
 .spacer {
   flex: 1;
 }
-.poker .play-header {
-  flex-wrap: wrap;
-}
-.poker .play-header > button {
-  white-space: nowrap;
-}
-.poker-meta {
-  white-space: nowrap;
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-}
 input[type="text"],
 input[type="number"] {
   font: inherit;
@@ -599,193 +699,336 @@ input[type="number"] {
   background: #fbf8f1;
   color: #1c1a18;
   border: 2px solid #1c1a18;
+  font-family: var(--font-body);
 }
 .badge.blind {
   background: var(--accent);
   color: var(--accent-text);
 }
 
-.poker-layout {
-  grid-template-columns: minmax(0, 1fr) 320px;
+/* Full-screen poker table. The page is always a dark "room", so the theme variables
+   are re-pointed locally and every ordinary button / input follows. */
+.poker-full {
+  --surface: #1d2420;
+  --text: #f3efe6;
+  --muted: #b9b3a6;
+  --border: rgba(255, 255, 255, 0.18);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: radial-gradient(ellipse at 50% 40%, var(--room-1), var(--room-2));
+  color: var(--text);
+  overflow: hidden;
 }
-@media (max-width: 760px) {
-  .poker-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.poker-main {
+.poker-bar {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  flex-wrap: wrap;
 }
-.felt {
-  background: radial-gradient(ellipse at center, #2f7a5a 0%, #1d5640 75%);
-  color: #f2efe6;
-  border-radius: 999px / 60%;
-  padding: 28px 24px;
+.poker-bar h1 {
+  font-size: clamp(1rem, 2.4vmin, 1.5rem);
+  margin-right: 8px;
+}
+.poker-bar button {
+  white-space: nowrap;
+}
+.poker-meta {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: clamp(0.8rem, 1.8vmin, 1rem);
+}
+.poker-stage {
+  position: relative;
+  min-height: 0;
+  padding: clamp(8px, 2vmin, 24px);
+}
+.ptable {
+  --rx: 44%;
+  --ry: 41%;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.ptable-felt {
+  --rail-w: clamp(8px, 1.8vmin, 20px);
+  position: absolute;
+  inset: 11% 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 42%, var(--felt-1), var(--felt-2) 78%);
+  box-shadow:
+    0 0 0 var(--rail-w) var(--rail),
+    0 0 0 calc(var(--rail-w) + 3px) var(--rail-trim),
+    0 24px 70px rgba(0, 0, 0, 0.65),
+    inset 0 0 70px rgba(0, 0, 0, 0.45);
+}
+.ptable-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: clamp(6px, 1.5vmin, 18px);
   text-align: center;
-  box-shadow:
-    inset 0 0 0 8px #5a3b24,
-    var(--shadow);
 }
-.felt-street {
-  text-transform: capitalize;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  min-height: 1.5em;
-  opacity: 0.85;
+.pstreet {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 1.9vmin, 1.2rem);
+  opacity: 0.8;
 }
 .community {
   display: flex;
-  gap: 6px;
+  gap: clamp(4px, 1vmin, 12px);
 }
 .pcard {
-  width: 40px;
-  height: 56px;
-  border-radius: 5px;
-  border: 2px dashed rgba(255, 255, 255, 0.3);
+  width: clamp(28px, 7.5vmin, 96px);
+  aspect-ratio: 5 / 7;
+  border-radius: 9%;
+  border: 2px dashed rgba(255, 255, 255, 0.28);
 }
 .pcard.dealt {
-  border: 2px solid #fbf8f1;
-  background: repeating-linear-gradient(45deg, #8c2f2f 0 5px, #a63c3c 5px 10px);
+  border: 3px solid #fbf8f1;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--card-back-1) 0 6px,
+    var(--card-back-2) 6px 12px
+  );
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
-.felt-pot {
-  font-size: 1.1rem;
+.ppot {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: clamp(1rem, 2.8vmin, 1.9rem);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.2em 0.9em;
+  border-radius: 999px;
 }
-.felt-pot strong {
-  font-size: 1.5rem;
+.ppot strong,
+.pseat-chips,
+.pbet {
   font-variant-numeric: tabular-nums;
 }
-.felt-hint {
-  margin: 0;
-  font-size: 0.9rem;
-  opacity: 0.85;
+.ppot strong {
+  font-size: 1.2em;
+  color: var(--gold);
+}
+.phint {
+  font-size: clamp(0.75rem, 1.7vmin, 1.05rem);
+  opacity: 0.75;
+}
+.chip-icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 0.17em dashed #fbf8f1;
 }
 
-.seats {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+.pseat,
+.pbet {
+  left: calc(50% + var(--rx) * var(--cx));
+  top: calc(50% + var(--ry) * var(--cy));
 }
-.seat {
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
+.pseat {
+  position: absolute;
+  transform: translate(-50%, -50%);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.seat.acting {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-.seat.winner {
-  border-color: #d9a520;
-}
-.seat.folded,
-.seat.out {
-  opacity: 0.5;
-}
-.seat-top {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  min-height: 1.9em;
+  gap: clamp(6px, 1.2vmin, 14px);
+  width: clamp(118px, 22vmin, 250px);
+  padding: clamp(6px, 1.1vmin, 12px);
+  background: rgba(10, 14, 12, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition:
+    opacity 0.2s,
+    border-color 0.2s;
 }
-.seat-name {
-  font-weight: 600;
+.pavatar {
+  flex: none;
+  width: clamp(30px, 6.2vmin, 66px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(1rem, 3vmin, 1.9rem);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.pseat-body {
+  min-width: 0;
+  line-height: 1.15;
+}
+.pseat-name {
+  font-weight: 700;
+  font-size: clamp(0.85rem, 2vmin, 1.25rem);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.badges {
+.pseat-chips {
+  font-size: clamp(1.1rem, 3.2vmin, 2.1rem);
+  font-weight: 800;
+  color: var(--gold);
+}
+.pseat-status {
+  font-size: clamp(0.7rem, 1.5vmin, 0.95rem);
+  color: var(--muted);
+  min-height: 1.2em;
+}
+.pbadges {
+  position: absolute;
+  top: -0.9em;
+  right: -0.4em;
   display: flex;
   gap: 3px;
-  flex: none;
 }
-.seat-chips {
-  font-size: 1.4rem;
+.pseat.acting {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 30px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.pseat.acting .pseat-status {
+  color: var(--gold);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
-.seat-foot {
+.pseat.winner {
+  border-color: var(--gold);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--gold) 35%, #0a0e0c),
+    rgba(10, 14, 12, 0.92)
+  );
+}
+.pseat.winner .pseat-status {
+  color: var(--gold);
+  font-weight: 700;
+}
+.pseat.folded,
+.pseat.out {
+  opacity: 0.42;
+}
+.pbet {
+  position: absolute;
+  transform: translate(-50%, -50%);
   display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 0.85rem;
-  min-height: 1.4em;
-}
-.seat-status {
-  color: var(--muted);
-}
-.seat.acting .seat-status {
-  color: var(--accent);
-  font-weight: 600;
-}
-.seat-bet {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  align-items: center;
+  gap: 0.35em;
+  font-weight: 800;
+  font-size: clamp(0.85rem, 2.1vmin, 1.3rem);
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0.15em 0.75em 0.15em 0.3em;
+  border-radius: 999px;
 }
 
-.action-panel,
-.showdown,
-.raise {
+.poker-dock {
+  background: rgba(6, 9, 8, 0.92);
+  border-top: 1px solid var(--border);
+  padding: clamp(10px, 1.8vmin, 20px) clamp(12px, 3vw, 32px);
+  padding-bottom: calc(clamp(10px, 1.8vmin, 20px) + env(safe-area-inset-bottom));
+}
+.dock-action,
+.dock-showdown,
+.dock-row {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(10px, 2vmin, 24px);
+  max-width: 1400px;
+  margin: 0 auto;
 }
-.action-panel p,
-.showdown p {
+.dock-who {
+  min-width: 130px;
+}
+.dock-title {
   margin: 0;
+  font-size: clamp(1.1rem, 2.7vmin, 1.8rem);
+  font-weight: 800;
 }
-.action-panel .actions button {
+.dock-title.win {
+  color: var(--gold);
+}
+.dock-row .dock-title {
   flex: 1;
 }
-.raise {
-  border-top: 1px solid var(--border);
-  padding-top: 10px;
-}
-.raise label {
-  font-size: 0.85rem;
+.dock-sub {
+  margin: 0;
   color: var(--muted);
+  font-size: clamp(0.8rem, 1.7vmin, 1.05rem);
+}
+.dock-main {
+  display: flex;
+  gap: 10px;
+}
+.dock-raise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 420px;
+  justify-content: flex-end;
+}
+.poker-full button.big {
+  font-size: clamp(1rem, 2.4vmin, 1.45rem);
+  padding: 0.55em 1.3em;
+  border-radius: 12px;
+  font-weight: 700;
+  min-width: 6em;
+}
+.poker-full button.fold {
+  background: transparent;
+}
+.poker-full button.raise,
+.pot-players button.picked {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1c1405;
+}
+.quick {
+  display: flex;
+  gap: 6px;
 }
 .raise-row {
-  display: grid;
-  grid-template-columns: 6.5em 1fr;
+  display: flex;
   gap: 8px;
   align-items: center;
 }
 .raise-row input[type="range"] {
-  width: 100%;
-  accent-color: var(--accent);
+  width: clamp(110px, 20vw, 340px);
+  accent-color: var(--gold);
 }
-.quick {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+.raise-row input[type="number"] {
+  width: 6.5em;
+  font-size: 1.1em;
 }
-.quick > * {
-  padding: 6px 4px;
-  font-size: 0.85rem;
+.pots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
 }
 .pot {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   margin: 0;
-  padding: 8px 10px 10px;
+  padding: 6px 10px 10px;
 }
 .pot legend {
-  font-weight: 600;
+  font-weight: 700;
   padding: 0 4px;
   font-variant-numeric: tabular-nums;
 }
@@ -794,11 +1037,33 @@ input[type="number"] {
   flex-wrap: wrap;
   gap: 6px;
 }
-.pot-players button.picked {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
-  font-weight: 600;
+.pot-players button {
+  font-size: clamp(0.95rem, 2vmin, 1.2rem);
+  padding: 0.45em 1em;
+}
+.poker-dock .error {
+  color: #ff8a80;
+  text-align: center;
+  margin-top: 8px;
+}
+.poker-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(360px, 90vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
+  padding: 14px 16px;
+  overflow-y: auto;
+  z-index: 5;
+}
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
 }
 .poker-log {
   list-style: none;
@@ -808,6 +1073,49 @@ input[type="number"] {
   overflow-y: auto;
   font-size: 0.85rem;
   color: var(--muted);
+}
+.poker-drawer .poker-log {
+  max-height: none;
+  font-size: 0.95rem;
+}
+@media (max-aspect-ratio: 4 / 5) {
+  .ptable {
+    --rx: 32%;
+    --ry: 43%;
+  }
+  .ptable-felt {
+    inset: 9% 13%;
+  }
+  .ptable-center {
+    width: 70%;
+  }
+  .pseat {
+    width: clamp(100px, 30vw, 180px);
+  }
+  .pavatar {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pseat.acting {
+    animation: seat-pulse 1.6s ease-in-out infinite;
+  }
+  .pcard.dealt {
+    animation: card-in 0.35s ease-out;
+  }
+}
+@keyframes seat-pulse {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--gold),
+      0 0 46px color-mix(in srgb, var(--gold) 75%, transparent);
+  }
+}
+@keyframes card-in {
+  from {
+    transform: translateY(-20px) scale(0.8);
+    opacity: 0;
+  }
 }
 
 /* ---------- Nard ---------- */
@@ -830,22 +1138,22 @@ input[type="number"] {
   width: 100%;
   height: auto;
   border-radius: 8px;
-  background: #5a3b24;
+  background: var(--nard-frame);
   box-shadow: var(--shadow);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .nfield {
-  fill: #e9d6b0;
+  fill: var(--nard-field);
 }
 .nbar {
-  fill: #5a3b24;
+  fill: var(--nard-frame);
 }
 .tri-a {
-  fill: #a65a3a;
+  fill: var(--nard-tri-a);
 }
 .tri-b {
-  fill: #3f6b58;
+  fill: var(--nard-tri-b);
 }
 .hit {
   fill: transparent;
@@ -863,7 +1171,7 @@ input[type="number"] {
 .npoint-num {
   font-size: 13px;
   font-weight: 600;
-  fill: #e9d6b0;
+  fill: var(--nard-num);
   pointer-events: none;
 }
 .nchecker {
@@ -871,15 +1179,15 @@ input[type="number"] {
   pointer-events: none;
 }
 .nchecker.white {
-  fill: #f2ead8;
-  stroke: #b9ad94;
+  fill: var(--light-piece);
+  stroke: var(--light-edge);
 }
 .nchecker.black {
-  fill: #2a2623;
-  stroke: #0e0d0c;
+  fill: var(--dark-piece);
+  stroke: var(--dark-edge);
 }
 .nchecker.movable {
-  stroke: #f0c83c;
+  stroke: var(--gold);
   stroke-width: 4px;
 }
 .nstack {
@@ -888,10 +1196,10 @@ input[type="number"] {
   pointer-events: none;
 }
 .nstack.white {
-  fill: #1c1a18;
+  fill: var(--light-ink);
 }
 .nstack.black {
-  fill: #fbf8f1;
+  fill: var(--dark-ink);
 }
 .ntarget {
   fill: rgba(20, 60, 50, 0.6);
@@ -904,14 +1212,14 @@ input[type="number"] {
 }
 .ntray-target {
   fill: rgba(240, 200, 60, 0.35);
-  stroke: #f0c83c;
+  stroke: var(--gold);
   stroke-width: 3px;
 }
 .noff.white {
-  fill: #f2ead8;
+  fill: var(--light-piece);
 }
 .noff.black {
-  fill: #2a2623;
+  fill: var(--dark-piece);
   stroke: #8a7f6f;
 }
 
@@ -928,20 +1236,20 @@ input[type="number"] {
   overflow: visible;
 }
 .die.light .die-face {
-  fill: #fbf8f1;
-  stroke: #b9ad94;
+  fill: var(--light-hi);
+  stroke: var(--light-edge);
   stroke-width: 4px;
 }
 .die.light .die-pip {
-  fill: #1c1a18;
+  fill: var(--light-ink);
 }
 .die.dark .die-face {
-  fill: #2a2623;
-  stroke: #0e0d0c;
+  fill: var(--dark-piece);
+  stroke: var(--dark-edge);
   stroke-width: 4px;
 }
 .die.dark .die-pip {
-  fill: #fbf8f1;
+  fill: var(--dark-ink);
 }
 .die.used {
   opacity: 0.35;
@@ -999,4 +1307,87 @@ input[type="number"] {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+:root[data-style="cyberpunk"] h1,
+:root[data-style="cyberpunk"] h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Classic style: component overrides ---------- */
+:root[data-style="classic"] .poker-full {
+  --surface: #2a1a10;
+  --border: rgba(217, 176, 79, 0.3);
+}
+:root[data-style="classic"] .poker-dock {
+  background: rgba(24, 14, 8, 0.94);
+}
+:root[data-style="classic"] .hero h1 {
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.style-switch {
+  max-width: 360px;
+  margin: 0 0 20px auto;
+}
+
+/* ---------- Cyberpunk style: component overrides ---------- */
+:root[data-style="cyberpunk"] body {
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+:root[data-style="cyberpunk"] .hero h1 {
+  color: #fff;
+  text-shadow:
+    0 0 6px #ff2bd6,
+    0 0 22px rgba(0, 229, 255, 0.7);
+}
+:root[data-style="cyberpunk"] button.primary {
+  box-shadow: 0 0 14px rgba(255, 43, 214, 0.55);
+}
+:root[data-style="cyberpunk"] .board,
+:root[data-style="cyberpunk"] .nard-board {
+  box-shadow:
+    0 0 0 1px rgba(0, 229, 255, 0.45),
+    0 0 34px rgba(0, 229, 255, 0.22);
+}
+:root[data-style="cyberpunk"] .checker .body,
+:root[data-style="cyberpunk"] .nchecker,
+:root[data-style="cyberpunk"] .chess-piece text {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+:root[data-style="cyberpunk"] .checker.white,
+:root[data-style="cyberpunk"] .nchecker.white,
+:root[data-style="cyberpunk"] .chess-piece.white {
+  color: #00e5ff;
+}
+:root[data-style="cyberpunk"] .checker.black,
+:root[data-style="cyberpunk"] .nchecker.black,
+:root[data-style="cyberpunk"] .chess-piece.black {
+  color: #ff2bd6;
+}
+:root[data-style="cyberpunk"] .poker-full {
+  --surface: #120a26;
+  --border: rgba(0, 229, 255, 0.28);
+}
+:root[data-style="cyberpunk"] .poker-dock {
+  background: rgba(8, 4, 20, 0.94);
+}
+:root[data-style="cyberpunk"] .pseat {
+  background: rgba(10, 6, 26, 0.92);
+  border-color: rgba(255, 43, 214, 0.35);
+}
+:root[data-style="cyberpunk"] .ptable-felt {
+  background:
+    linear-gradient(rgba(0, 229, 255, 0.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(0, 229, 255, 0.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(ellipse at 50% 42%, var(--felt-1), var(--felt-2) 78%);
+}
+:root[data-style="cyberpunk"] .caption {
+  fill: #7ff6ff;
+  opacity: 0.4;
 }
