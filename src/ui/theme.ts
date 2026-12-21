@@ -17,8 +17,16 @@ const isStyle = (v: unknown): v is StyleId => STYLES.some((s) => s.id === v);
 
 export const style = signal<StyleId>(isStyle(loadStyle()) ? (loadStyle() as StyleId) : 'modern');
 
+/** Browser / installed-app title bar colour for each style. */
+const BAR_COLOR: Record<StyleId, string> = {
+  modern: '#2f6f5e',
+  classic: '#7a2430',
+  cyberpunk: '#07050f',
+};
+
 function apply(id: StyleId) {
   document.documentElement.dataset.style = id;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOR[id]);
 }
 
 /** Call once before the first render, so the page never flashes the other style. */
