@@ -2,6 +2,10 @@
 
 Classic board games (checkers and chess) running entirely in your browser. Play the computer at five difficulty levels, or a friend on the same screen. There is also Nard (long backgammon) for two players, and a Texas Hold'em chip tracker for 2–8 players with a real deck of cards. No server, no sign-up; games are saved in your browser.
 
+## Install as an app
+
+The site is a Progressive Web App. On Android (phone or tablet), open it in Chrome and choose **Install app** from the banner or the ⋮ menu. It then opens full screen from your home screen and works offline. On desktop Chrome or Edge, use the install icon in the address bar. On iPhone and iPad, use Safari's **Share → Add to Home Screen**.
+
 ## Development
 
 ```sh

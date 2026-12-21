@@ -142,6 +142,14 @@ Poker is played with a real deck; the app replaces the chips. It does not use `E
 - **Poker** fills the whole viewport like a game table: seats sit round an oval (`--cx`/`--cy` per seat, radii `--rx`/`--ry` in CSS so portrait screens pull them in), bets in front of each seat, board cards and pot in the middle, a large action dock at the bottom and the hand history in a drawer. It is hidden where `document.fullscreenEnabled` is false, e.g. iPhone Safari.
 - Chess pieces are Unicode glyphs, with a solid glyph under an outline glyph for White. Checkers pieces are drawn in SVG.
 
+## 8a. Installable app (PWA)
+
+- `public/manifest.webmanifest` (name, `display: standalone`, theme colour, icons in `public/icons/`, including a full-bleed maskable icon for Android) makes Chrome offer **Install app**. Paths are relative, so it works under `/browserboard/` and on a custom domain.
+- The service worker is generated at build time: `vite-plugin-sw.ts` lists every file in `dist/` after the build and writes `dist/sw.js` from the pure `swSource()` in `src/pwa/serviceWorker.ts`. The cache name carries a hash of all file contents, so each deploy ships a new worker.
+- Strategy: precache the whole build on install (about 140 kB), then serve cache-first, so the app starts and plays offline, AI worker included. A new worker activates at once and deletes older `browserboard-*` caches only (the Pages origin is shared with the owner's other sites); open pages switch on their next launch. `ignoreVary` is needed because module scripts are CORS requests and hosts may send `Vary: Origin`.
+- `src/ui/pwa.ts` registers it in production builds only (`vite dev` has no worker) and calls `update()` whenever the app returns to the foreground, since an installed app may stay open for days.
+- Each style also sets the `theme-color` meta, which colours the installed app's title bar.
+
 ## 9. Testing
 
 - Perft:
@@ -155,6 +163,5 @@ Poker is played with a real deck; the app replaces the chips. It does not use `E
 
 - Commit a Playwright smoke test and run it in CI.
 - Drag-to-move, move animation, last-move "review" (stepping through history), PGN export.
-- PWA manifest and service worker for offline play.
 - Checkers variants (Russian, International 10×10) through a variant config. Rules code currently assumes American rules.
 - An opening book, and a stronger chess evaluation (mobility, pawn structure).
