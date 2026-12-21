@@ -1,18 +1,21 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   type Action,
   act,
   award,
   boardCards,
+  handOf,
   isContested,
   legalActions,
   nextHand,
   potTotal,
+  suggestWinners,
   type TableState,
 } from '../../games/poker/table';
 import { type SavedState, savePokerGame } from '../../session/storage';
 import { FullscreenButton } from '../FullscreenButton';
 import { navigate } from '../router';
+import { PlayingCard } from './PlayingCard';
 
 const MAX_UNDO = 100;
 
@@ -22,6 +25,14 @@ const STREET_HINT = {
   turn: 'Burn one, deal the turn',
   river: 'Burn one, deal the river',
 };
+
+const DOUBLE_TAP_MS = 450;
+
+/**
+ * Portrait only: vertical shift of the table centre (board, pot), in units of the oval's
+ * vertical radius, so it sits between rows of seats. Indexed by player count.
+ */
+const PORTRAIT_CENTER_DY = [0, 0, 0, 0, -0.4, -0.25, 0, 0.2, -0.35];
 
 const potName = (s: TableState, k: number) =>
   s.pots.length === 1 ? 'Pot' : k === 0 ? 'Main pot' : `Side pot ${k}`;
@@ -40,10 +51,27 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
   const [game, setGame] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [showLog, setShowLog] = useState(false);
+  /** Seat whose hole cards are on screen, or null. */
+  const [peek, setPeek] = useState<number | null>(null);
+  const lastTap = useRef({ seat: -1, at: 0 });
   const s = game.state;
+  const cards = s.cards;
+
+  /** Reveal a seat's cards on the second tap within DOUBLE_TAP_MS (dblclick is unreliable on touch). */
+  const tapCards = (seat: number) => {
+    const now = Date.now();
+    const t = lastTap.current;
+    if (t.seat === seat && now - t.at < DOUBLE_TAP_MS) {
+      lastTap.current = { seat: -1, at: 0 };
+      setPeek(seat);
+    } else {
+      lastTap.current = { seat, at: now };
+    }
+  };
 
   const store = (g: SavedState<TableState>) => {
     setGame(g);
+    setPeek(null);
     savePokerGame(g);
     setError(null);
   };
@@ -63,7 +91,13 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
   const { bigBlind } = s.config;
   const n = s.seats.length;
   const pot = potTotal(s);
-  const dealt = s.phase === 'betting' || s.phase === 'showdown' ? boardCards(s.street) : 0;
+  const dealt = cards
+    ? cards.board.length
+    : s.phase === 'betting' || s.phase === 'showdown'
+      ? boardCards(s.street)
+      : 0;
+  // After a showdown, live hands stay face up until the next deal.
+  const shown = cards !== undefined && s.log.includes('Showdown');
   const street =
     s.phase === 'showdown'
       ? 'Showdown'
@@ -72,8 +106,13 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
         : s.phase === 'handOver'
           ? 'Hand over'
           : 'Game over';
-  const hint =
-    s.phase === 'betting'
+  const hint = cards
+    ? s.phase === 'betting'
+      ? 'Double-tap your cards to look at them'
+      : s.phase === 'showdown'
+        ? 'Best hand pre-selected below'
+        : ''
+    : s.phase === 'betting'
       ? STREET_HINT[s.street]
       : s.phase === 'showdown'
         ? 'Reveal the hands'
@@ -94,6 +133,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
         <h1>Texas Hold'em</h1>
         <span class="poker-meta">
           Hand {s.hand} · Blinds {bigBlind / 2}/{bigBlind}
+          {cards && ` · Shoe ${cards.shoe.length}`}
         </span>
         <span class="spacer" />
         <button type="button" class="ghost" onClick={undo} disabled={game.history.length === 0}>
@@ -114,14 +154,18 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
       </header>
 
       <section class="poker-stage" aria-label="Table">
-        <div class="ptable">
+        <div class="ptable" style={{ '--center-dy': PORTRAIT_CENTER_DY[n] ?? 0 }}>
           <div class="ptable-felt" />
           <div class="ptable-center">
             <div class="pstreet">{street}</div>
             <div class="community" role="img" aria-label={`${dealt} community cards dealt`}>
-              {[0, 1, 2, 3, 4].map((k) => (
-                <span key={k} class={`pcard${k < dealt ? ' dealt' : ''}`} />
-              ))}
+              {[0, 1, 2, 3, 4].map((k) =>
+                cards && k < dealt ? (
+                  <PlayingCard key={k} card={cards.board[k]} />
+                ) : (
+                  <span key={k} class={`pcard${k < dealt ? ' dealt' : ''}`} />
+                ),
+              )}
             </div>
             <div class="ppot">
               <span class="chip-icon" aria-hidden="true" />
@@ -135,6 +179,12 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
           {s.seats.map((p, i) => {
             const acting = i === s.toAct;
             const wins = winnings(i);
+            const hole = cards?.hole[i];
+            const holding = hole && !p.out && !p.folded;
+            const faceUp = holding && shown;
+            const made = faceUp ? handOf(s, i) : null;
+            // Cards sit on the table side of the seat: below seats at the top, above the rest.
+            const holeSide = Math.sin(Math.PI / 2 + (i * 2 * Math.PI) / n) < -0.3 ? ' below' : '';
             const status = p.out
               ? 'Out'
               : ended && wins > 0
@@ -168,8 +218,26 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
                   <div class="pseat-body">
                     <div class="pseat-name">{p.name}</div>
                     <div class="pseat-chips">{p.chips}</div>
-                    <div class="pseat-status">{status}</div>
+                    <div class="pseat-status">{made ? made.name : status}</div>
                   </div>
+                  {holding &&
+                    (faceUp ? (
+                      <div class={`phole up${holeSide}`}>
+                        <PlayingCard card={hole[0]} class="small" />
+                        <PlayingCard card={hole[1]} class="small" />
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        class={`phole${holeSide}`}
+                        title={`Double-tap to show ${p.name}'s cards`}
+                        aria-label={`${p.name}'s cards: double-tap to show`}
+                        onClick={() => tapCards(i)}
+                      >
+                        <PlayingCard class="small" />
+                        <PlayingCard class="small tilt" />
+                      </button>
+                    ))}
                   {!p.out && (i === s.dealer || i === s.sb || i === s.bb) && (
                     <div class="pbadges">
                       {i === s.dealer && (
@@ -204,7 +272,12 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
 
       <footer class="poker-dock">
         {s.phase === 'betting' && (
-          <ActionPanel key={panelKey} s={s} onAct={(a) => commit((t) => act(t, a))} />
+          <ActionPanel
+            key={panelKey}
+            s={s}
+            onAct={(a) => commit((t) => act(t, a))}
+            onTapCards={cards ? tapCards : undefined}
+          />
         )}
         {s.phase === 'showdown' && (
           <ShowdownPanel key={panelKey} s={s} onAward={(w) => commit((t) => award(t, w))} />
@@ -235,6 +308,10 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
         {error && <p class="error">{error}</p>}
       </footer>
 
+      {peek !== null && cards?.hole[peek] && (
+        <Peek s={s} seat={peek} onClose={() => setPeek(null)} />
+      )}
+
       {showLog && (
         <aside class="poker-drawer" aria-label="Hand history">
           <div class="drawer-head">
@@ -254,7 +331,54 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
   );
 }
 
-function ActionPanel({ s, onAct }: { s: TableState; onAct: (a: Action) => void }) {
+/** Full-screen private view of one player's hole cards. */
+function Peek({ s, seat, onClose }: { s: TableState; seat: number; onClose: () => void }) {
+  const hole = s.cards?.hole[seat] ?? [];
+  const made = handOf(s, seat);
+  const hide = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    hide.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape is handled on the document and Hide has focus
+    <div
+      class="peek-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Your cards"
+      onClick={onClose}
+    >
+      <div class="peek-box">
+        <p class="peek-name">{s.seats[seat].name}</p>
+        <div class="peek-cards">
+          {hole.map((c, k) => (
+            <PlayingCard key={k} card={c} class="big" />
+          ))}
+        </div>
+        {made && <p class="peek-hand">{made.name}</p>}
+        <p class="muted small">
+          Only {s.seats[seat].name} should be looking. Tap anywhere to hide.
+        </p>
+        <button type="button" class="big primary" ref={hide} onClick={onClose}>
+          Hide
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ActionPanel({
+  s,
+  onAct,
+  onTapCards,
+}: {
+  s: TableState;
+  onAct: (a: Action) => void;
+  onTapCards?: (seat: number) => void;
+}) {
   // biome-ignore lint/style/noNonNullAssertion: rendered only while betting
   const la = legalActions(s)!;
   const p = s.seats[la.seat];
@@ -274,6 +398,15 @@ function ActionPanel({ s, onAct }: { s: TableState; onAct: (a: Action) => void }
           Stack {p.chips}
           {la.toCall > 0 ? ` · ${la.toCall} to call` : ''}
         </p>
+        {onTapCards && (
+          <button type="button" class="peek-btn" onClick={() => onTapCards(la.seat)}>
+            <span class="mini-backs" aria-hidden="true">
+              <PlayingCard class="mini" />
+              <PlayingCard class="mini" />
+            </span>
+            Double-tap: my cards
+          </button>
+        )}
       </div>
 
       <div class="dock-main">
@@ -341,8 +474,9 @@ function ActionPanel({ s, onAct }: { s: TableState; onAct: (a: Action) => void }
 }
 
 function ShowdownPanel({ s, onAward }: { s: TableState; onAward: (w: number[][]) => void }) {
+  const suggested = suggestWinners(s);
   const [picks, setPicks] = useState<number[][]>(() =>
-    s.pots.map((pot) => (isContested(pot) ? [] : pot.eligible)),
+    s.pots.map((pot, k) => (isContested(pot) ? (suggested?.[k] ?? []) : pot.eligible)),
   );
 
   const toggle = (k: number, seat: number) => {
@@ -368,7 +502,11 @@ function ShowdownPanel({ s, onAward }: { s: TableState; onAward: (w: number[][])
         <p class="dock-title" role="status">
           Who won?
         </p>
-        <p class="dock-sub">Pick several players to split a pot</p>
+        <p class="dock-sub">
+          {suggested
+            ? 'Best hand pre-selected; tap to change'
+            : 'Pick several players to split a pot'}
+        </p>
       </div>
       <div class="pots">
         {s.pots.map((pot, k) => (
@@ -387,6 +525,7 @@ function ShowdownPanel({ s, onAward }: { s: TableState; onAward: (w: number[][])
                     onClick={() => toggle(k, i)}
                   >
                     {s.seats[i].name}
+                    {suggested && <span class="pot-hand">{handOf(s, i)?.name}</span>}
                   </button>
                 ))}
               </div>

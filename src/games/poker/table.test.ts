@@ -8,10 +8,18 @@ import {
   newGame,
   nextHand,
   type PokerConfig,
+  potTotal,
+  suggestWinners,
   type TableState,
   totalChips,
   validateConfig,
 } from './table';
+
+/** Deterministic shuffle source for card tests (MINSTD generator). */
+const seeded = (seed: number) => (n: number) => {
+  seed = (seed * 48271) % 2147483647;
+  return seed % n;
+};
 
 const cfg = (n: number, over: Partial<PokerConfig> = {}): PokerConfig => ({
   names: ['Ann', 'Bob', 'Cat', 'Dan', 'Eve', 'Fay', 'Gus', 'Hal'].slice(0, n),
@@ -212,5 +220,121 @@ describe('hands and the button', () => {
     const snapshot = JSON.stringify(s);
     act(s, { type: 'raise', to: 100 });
     expect(JSON.stringify(s)).toBe(snapshot);
+  });
+});
+
+describe('app-dealt cards', () => {
+  const dealt = (n: number, seed = 1) => newGame(cfg(n, { dealCards: true }), seeded(seed));
+
+  it('deals no cards unless asked', () => {
+    expect(newGame(cfg(3)).cards).toBeUndefined();
+  });
+
+  it('deals two hole cards to each player from a 6-deck shoe', () => {
+    const s = dealt(4);
+    const c = s.cards;
+    expect(c?.hole.every((h) => h?.length === 2)).toBe(true);
+    expect(c?.board).toEqual([]);
+    expect(c?.shoe).toHaveLength(312 - 8);
+    expect(s.log).toContain('A fresh 6-deck shoe is shuffled');
+  });
+
+  it('keeps every card accounted for through a run-out', () => {
+    let s = dealt(3);
+    // Ann (dealer) folds, Bob (SB) shoves, Cat calls: someone may bust.
+    s = run(s, { type: 'fold' }, { type: 'allIn' }, { type: 'call' });
+    expect(s.phase).toBe('showdown');
+    const c = s.cards;
+    // 6 hole + 3 burns + 5 board.
+    expect(c?.board).toHaveLength(5);
+    expect(c?.shoe).toHaveLength(312 - 6 - 3 - 5);
+  });
+
+  it('burns and deals the flop, turn and river as the betting closes', () => {
+    let s = dealt(2);
+    s = run(s, { type: 'call' }, { type: 'check' });
+    expect(s.street).toBe('flop');
+    expect(s.cards?.board).toHaveLength(3);
+    expect(s.cards?.shoe).toHaveLength(312 - 4 - 4);
+    expect(s.log.at(-1)).toMatch(/^Flop: \S+ \S+ \S+$/);
+    s = run(s, { type: 'check' }, { type: 'check' });
+    expect(s.cards?.board).toHaveLength(4);
+    s = run(s, { type: 'check' }, { type: 'check' });
+    expect(s.cards?.board).toHaveLength(5);
+    s = run(s, { type: 'check' }, { type: 'check' });
+    expect(s.phase).toBe('showdown');
+    expect(s.log.filter((l) => / shows /.test(l))).toHaveLength(2);
+  });
+
+  it('runs out the whole board when everyone is all-in preflop', () => {
+    const s = run(dealt(2), { type: 'allIn' }, { type: 'call' });
+    expect(s.phase).toBe('showdown');
+    expect(s.cards?.board).toHaveLength(5);
+    expect(s.log).toContain('No more betting: the board runs out');
+  });
+
+  it('suggests the best hand per pot, splitting ties', () => {
+    let s = run(dealt(2), { type: 'allIn' }, { type: 'call' });
+    const st = structuredClone(s);
+    if (!st.cards) throw new Error('no cards');
+    // Rig the cards: Ann (seat 0) holds aces, Bob kings; board of rags.
+    st.cards.hole = [
+      [12, 25],
+      [11, 24],
+    ];
+    st.cards.board = [0, 15, 30, 39, 8]; // 2♠ 4♥ 6♦ 2♣ 10♠
+    expect(suggestWinners(st)).toEqual([[0]]);
+    // Both play the board: a royal flush on the table.
+    st.cards.board = [8, 9, 10, 11, 12];
+    expect(suggestWinners(st)).toEqual([[0, 1]]);
+    s = award(st, suggestWinners(st) ?? []);
+    expect(totalChips(s)).toBe(2000);
+    expect(potTotal(s)).toBe(0);
+  });
+
+  it('gives each side pot to the best hand still eligible for it', () => {
+    let s = newGame(cfg(3, { dealCards: true }), seeded(3));
+    s = { ...s, seats: s.seats.map((p, i) => (i === 0 ? { ...p, chips: 100 } : p)) };
+    // Ann shoves 100, Bob and Cat call; on the flop Bob bets 100 more and Cat calls.
+    s = run(s, { type: 'allIn' }, { type: 'call' }, { type: 'call' });
+    s = run(s, { type: 'raise', to: 100 }, { type: 'call' });
+    while (s.phase === 'betting') s = act(s, { type: 'check' });
+    expect(s.pots.map((p) => p.eligible)).toEqual([
+      [0, 1, 2],
+      [1, 2],
+    ]);
+    const st = structuredClone(s);
+    if (!st.cards) throw new Error('no cards');
+    st.cards.board = [0, 15, 30, 45, 8]; // 2♠ 4♥ 6♦ 8♣ 10♠
+    st.cards.hole = [
+      [12, 25], // Ann: aces, best overall
+      [11, 24], // Bob: kings, best of the side pot
+      [3, 16], // Cat: fives
+    ];
+    expect(suggestWinners(st)).toEqual([[0], [1]]);
+  });
+
+  it('draws the same cards again after an undo (no re-shuffle on replay)', () => {
+    const s = run(dealt(2), { type: 'call' });
+    const a = act(s, { type: 'check' });
+    const b = act(s, { type: 'check' });
+    expect(a.cards?.board).toEqual(b.cards?.board);
+  });
+
+  it('reshuffles once the shoe passes the cut card', () => {
+    let s = dealt(8, 7);
+    let shuffles = 0;
+    for (let hand = 0; hand < 30 && s.phase !== 'gameOver'; hand++) {
+      if (s.log.includes('A fresh 6-deck shoe is shuffled')) shuffles++;
+      while (s.phase === 'betting') {
+        const la = legalActions(s);
+        s = act(s, la?.canCheck ? { type: 'check' } : { type: 'call' });
+      }
+      if (s.phase === 'showdown') s = award(s, suggestWinners(s) ?? []);
+      expect(totalChips(s)).toBe(8000);
+      if (s.phase === 'handOver') s = nextHand(s, seeded(hand + 11));
+      expect(s.cards?.shoe.length ?? 0).toBeGreaterThan(0);
+    }
+    expect(shuffles).toBeGreaterThan(1);
   });
 });

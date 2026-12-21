@@ -26,12 +26,15 @@ export function PokerSetup() {
   const [startingChips, setChips] = useState(prefs?.startingChips ?? DEFAULT_CHIPS);
   const [bigBlind, setBigBlind] = useState(prefs?.bigBlind ?? DEFAULT_BIG_BLIND);
   const [rotateButton, setRotate] = useState(prefs?.rotateButton ?? true);
+  // Deliberately not remembered: every new game starts with the physical-deck mode.
+  const [dealCards, setDealCards] = useState(false);
 
   const config: PokerConfig = {
     names: names.map((n, i) => n.trim() || placeholder(i)),
     startingChips,
     bigBlind,
     rotateButton,
+    dealCards,
   };
   const error = validateConfig(config);
 
@@ -138,6 +141,23 @@ export function PokerSetup() {
           </label>
         </div>
 
+        <label class={`deal-toggle${dealCards ? ' on' : ''}`}>
+          <input
+            type="checkbox"
+            checked={dealCards}
+            onChange={(e) => setDealCards(e.currentTarget.checked)}
+          />
+          <span class="switch" aria-hidden="true" />
+          <span class="deal-text">
+            <strong>Show cards: deal the cards in the app</strong>
+            <span class="small">
+              {dealCards
+                ? 'On: no deck needed. Cards come from a shuffled 6-deck shoe. Each player double-taps to peek at their own hand; the board is shown to everyone.'
+                : 'Off: you deal with a real deck and the app only keeps the chips.'}
+            </span>
+          </span>
+        </label>
+
         <label class="check">
           <input
             type="checkbox"
@@ -149,7 +169,7 @@ export function PokerSetup() {
 
         <p class="muted small">
           Player 1 deals the first hand. The next two players post the small and big blind
-          (heads-up, the dealer posts the small blind). Use a real deck; the app keeps the chips.
+          (heads-up, the dealer posts the small blind).
         </p>
 
         {error && <p class="error">{error}</p>}

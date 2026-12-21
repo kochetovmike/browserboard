@@ -42,6 +42,9 @@
   --rail-trim: #7d5638;
   --card-back-1: #8c2f2f;
   --card-back-2: #a63c3c;
+  --card-face: #fbf8f1;
+  --card-ink: #1b1b1b;
+  --card-red: #c62828;
   --gold: #f0c24b;
   color-scheme: light;
 }
@@ -97,6 +100,9 @@
   --rail-trim: #c9a24a;
   --card-back-1: #1d3f8f;
   --card-back-2: #2c58b8;
+  --card-face: #fffdf5;
+  --card-ink: #1a1a1a;
+  --card-red: #a3182a;
   --gold: #d9b04f;
   color-scheme: light;
 }
@@ -135,6 +141,9 @@
   --rail-trim: #00e5ff;
   --card-back-1: #ff2bd6;
   --card-back-2: #6d0d5e;
+  --card-face: #120a22;
+  --card-ink: #49f2ff;
+  --card-red: #ff3fb4;
   --gold: #f5ff3b;
   --light-piece: #00e5ff;
   --light-hi: #7ff6ff;
@@ -684,6 +693,72 @@ input[type="number"] {
   align-items: center;
 }
 
+/* Setup: the "Show cards" switch, off by default but meant to be noticed. */
+.deal-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.deal-toggle.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.deal-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.deal-toggle .switch {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+  transition: background 0.2s;
+}
+.deal-toggle .switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s;
+}
+.deal-toggle input:checked + .switch {
+  background: var(--accent);
+}
+.deal-toggle input:checked + .switch::after {
+  transform: translateX(22px);
+}
+.deal-toggle input:focus-visible + .switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.deal-text {
+  display: grid;
+  gap: 3px;
+}
+.deal-text strong {
+  font-size: 1.05rem;
+}
+.deal-text .small {
+  color: var(--muted);
+}
+
 .badge {
   display: inline-grid;
   place-items: center;
@@ -794,8 +869,9 @@ input[type="number"] {
   border-radius: 9%;
   border: 2px dashed rgba(255, 255, 255, 0.28);
 }
-.pcard.dealt {
-  border: 3px solid #fbf8f1;
+.pcard.dealt,
+.pcard.back {
+  border: 3px solid var(--card-face);
   background: repeating-linear-gradient(
     45deg,
     var(--card-back-1) 0 6px,
@@ -935,6 +1011,122 @@ input[type="number"] {
   border-radius: 999px;
 }
 
+/* App-dealt cards ("Show cards" mode) */
+.pcard.face {
+  border: 1px solid color-mix(in srgb, var(--card-ink) 30%, transparent);
+  background: var(--card-face);
+  color: var(--card-ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-weight: 800;
+  container-type: inline-size;
+}
+.pcard.face.red {
+  color: var(--card-red);
+}
+.pc-rank {
+  font-size: 42cqi;
+  letter-spacing: -0.04em;
+}
+.pc-suit {
+  font-size: 46cqi;
+}
+.phole {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, 14%);
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 6px;
+}
+.phole.below {
+  bottom: auto;
+  top: 100%;
+  transform: translate(-50%, -14%);
+}
+.pcard.small {
+  width: clamp(18px, 3.8vmin, 42px);
+  border-width: 2px;
+}
+.pcard.tilt {
+  margin-left: -35%;
+  transform: rotate(8deg);
+}
+button.phole:hover,
+button.phole:focus-visible {
+  outline: 2px solid var(--gold);
+}
+.peek-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.4em;
+  touch-action: manipulation;
+  font-weight: 700;
+}
+.mini-backs {
+  display: inline-flex;
+}
+.pcard.mini {
+  width: 16px;
+  border-width: 1.5px;
+}
+.pcard.mini + .pcard.mini {
+  margin-left: -8px;
+}
+.pot-hand {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.peek-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--room-2) 85%, transparent);
+  backdrop-filter: blur(10px);
+}
+.peek-box {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.6em;
+}
+.peek-name {
+  margin: 0;
+  font-size: clamp(1.3rem, 4vmin, 2.4rem);
+  font-weight: 800;
+}
+.peek-cards {
+  display: flex;
+  gap: clamp(10px, 3vmin, 28px);
+}
+.pcard.big {
+  width: clamp(110px, 30vmin, 240px);
+  border-radius: 7%;
+}
+.peek-hand {
+  margin: 0;
+  font-size: clamp(1.1rem, 3vmin, 1.8rem);
+  font-weight: 700;
+  color: var(--gold);
+}
+
 .poker-dock {
   background: rgba(6, 9, 8, 0.92);
   border-top: 1px solid var(--border);
@@ -1019,9 +1211,11 @@ input[type="number"] {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  flex: 1;
+  /* Wraps onto its own line on narrow screens instead of squeezing the buttons. */
+  flex: 1 1 280px;
 }
 .pot {
+  flex: 1 1 auto;
   border: 1px solid var(--border);
   border-radius: 10px;
   margin: 0;
@@ -1040,6 +1234,11 @@ input[type="number"] {
 .pot-players button {
   font-size: clamp(0.95rem, 2vmin, 1.2rem);
   padding: 0.45em 1em;
+}
+@media (max-width: 600px) {
+  .pot-players button {
+    padding: 0.35em 0.7em;
+  }
 }
 .poker-dock .error {
   color: #ff8a80;
@@ -1088,6 +1287,8 @@ input[type="number"] {
   }
   .ptable-center {
     width: 70%;
+    /* Side seats sit level with the middle here; shift the board into the gap between rows. */
+    top: calc(50% + var(--ry) * var(--center-dy, 0));
   }
   .pseat {
     width: clamp(100px, 30vw, 180px);
@@ -1100,7 +1301,9 @@ input[type="number"] {
   .pseat.acting {
     animation: seat-pulse 1.6s ease-in-out infinite;
   }
-  .pcard.dealt {
+  .pcard.dealt,
+  .community .pcard.face,
+  .pcard.big {
     animation: card-in 0.35s ease-out;
   }
 }

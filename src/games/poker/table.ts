@@ -1,11 +1,25 @@
 /**
  * Texas Hold'em chip tracker for a table that has a physical deck but no chips.
- * Cards are never modelled: the app runs the betting (blinds, turn order, min-raise,
- * all-ins, side pots) and the players tell it who won each pot at showdown.
+ * The app runs the betting (blinds, turn order, min-raise, all-ins, side pots) and the
+ * players tell it who won each pot at showdown.
+ *
+ * Optionally (`config.dealCards`) the app also deals the cards from a 6-deck shoe kept in
+ * the state, so a table without a deck can play: hole cards are private (the UI reveals
+ * them on request), the board is public, and showdown winners are suggested.
  *
  * Pure and DOM-free. Every exported operation returns a new state and never mutates
  * its input, so the UI can keep a history stack for undo.
  */
+
+import {
+  bestHand,
+  CUT_CARD,
+  cardName,
+  cryptoRandInt,
+  DECKS,
+  type HandValue,
+  newShoe,
+} from './cards';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
@@ -24,6 +38,18 @@ export interface PokerConfig {
   bigBlind: number;
   /** Move the button one seat clockwise after each hand. Player 1 deals the first hand. */
   rotateButton: boolean;
+  /** Deal the cards in the app (no physical deck needed). Missing in older saves. */
+  dealCards?: boolean;
+}
+
+/** Cards when the app deals them. Hole cards are secret: only the UI's reveal shows them. */
+export interface DealtCards {
+  /** Undealt cards; the end of the array is the top of the shoe. */
+  shoe: number[];
+  /** Two cards per seat dealt into this hand, null for busted seats. */
+  hole: (number[] | null)[];
+  /** Community cards dealt so far (0, 3, 4 or 5). */
+  board: number[];
 }
 
 export interface Seat {
@@ -79,7 +105,12 @@ export interface TableState {
   results: Award[];
   /** Human-readable events of the current hand. */
   log: string[];
+  /** Present only when `config.dealCards` is on. */
+  cards?: DealtCards;
 }
+
+/** Source of uniform integers in [0, n): crypto by default, seeded in tests. */
+export type RandInt = (n: number) => number;
 
 export type Action =
   | { type: 'fold' }
@@ -154,7 +185,7 @@ export function validateConfig(c: PokerConfig): string | null {
 }
 
 /** Seat everyone, give out the chips and deal hand 1 with player 1 on the button. */
-export function newGame(config: PokerConfig): TableState {
+export function newGame(config: PokerConfig, randInt: RandInt = cryptoRandInt): TableState {
   const err = validateConfig(config);
   if (err) throw new Error(err);
   const s: TableState = {
@@ -182,7 +213,7 @@ export function newGame(config: PokerConfig): TableState {
     results: [],
     log: [],
   };
-  startHand(s, 0);
+  startHand(s, 0, randInt);
   return s;
 }
 
@@ -200,7 +231,7 @@ function move(p: Seat, amt: number) {
   if (p.chips === 0) p.allIn = true;
 }
 
-function startHand(s: TableState, dealer: number) {
+function startHand(s: TableState, dealer: number, randInt: RandInt) {
   s.hand += 1;
   s.dealer = dealer;
   for (const p of s.seats) {
@@ -215,6 +246,7 @@ function startHand(s: TableState, dealer: number) {
   s.pots = [];
   s.results = [];
   s.log = [`Hand ${s.hand}: ${s.seats[dealer].name} deals`];
+  if (s.config.dealCards) dealHoleCards(s, randInt);
 
   const alive = (i: number) => !s.seats[i].out;
   const headsUp = s.seats.filter((p) => !p.out).length === 2;
@@ -229,6 +261,50 @@ function startHand(s: TableState, dealer: number) {
 
   s.toAct = nextSeat(s, s.bb, (i) => needsToAct(s, i));
   if (s.toAct < 0) closeStreet(s);
+}
+
+/** Shuffle a new shoe if it is past the cut card, then deal two cards each, from the left of the dealer. */
+function dealHoleCards(s: TableState, randInt: RandInt) {
+  let shoe = s.cards?.shoe;
+  if (!shoe || shoe.length < CUT_CARD) {
+    shoe = newShoe(DECKS, randInt);
+    s.log.push(`A fresh ${DECKS}-deck shoe is shuffled`);
+  }
+  const hole: (number[] | null)[] = s.seats.map(() => null);
+  const n = s.seats.length;
+  for (let round = 0; round < 2; round++) {
+    for (let k = 1; k <= n; k++) {
+      const i = (s.dealer + k) % n;
+      if (s.seats[i].out) continue;
+      const row = hole[i] ?? [];
+      row.push(shoe.pop() as number);
+      hole[i] = row;
+    }
+  }
+  s.cards = { shoe, hole, board: [] };
+}
+
+const STREET_TITLE: Record<Street, string> = {
+  preflop: 'Preflop',
+  flop: 'Flop',
+  turn: 'Turn',
+  river: 'River',
+};
+
+/** Burn one and deal the board up to the given street, logging each street's cards. */
+function dealBoardTo(s: TableState, street: Street) {
+  const c = s.cards;
+  if (!c) return;
+  const target = boardCards(street);
+  while (c.board.length < target) {
+    c.shoe.pop(); // burn
+    const count = c.board.length === 0 ? 3 : 1;
+    const dealt: number[] = [];
+    for (let k = 0; k < count; k++) dealt.push(c.shoe.pop() as number);
+    c.board.push(...dealt);
+    const which = STREETS[c.board.length === 3 ? 1 : c.board.length === 4 ? 2 : 3];
+    s.log.push(`${STREET_TITLE[which]}: ${dealt.map(cardName).join(' ')}`);
+  }
 }
 
 export function legalActions(s: TableState): LegalActions | null {
@@ -318,15 +394,32 @@ function closeStreet(s: TableState) {
 
   const able = s.seats.filter(canAct).length;
   if (s.street === 'river' || able <= 1) {
-    if (s.street !== 'river') s.log.push('No more betting: deal the remaining cards');
+    if (s.street !== 'river') {
+      s.log.push(
+        s.cards
+          ? 'No more betting: the board runs out'
+          : 'No more betting: deal the remaining cards',
+      );
+    }
     s.street = 'river';
+    dealBoardTo(s, 'river');
     s.phase = 'showdown';
     s.pots = computePots(s.seats);
     s.log.push('Showdown');
+    if (s.cards) {
+      s.seats.forEach((p, i) => {
+        const h = handOf(s, i);
+        const hole = s.cards?.hole[i];
+        if (inHand(p) && h && hole) {
+          s.log.push(`${p.name} shows ${hole.map(cardName).join(' ')}: ${h.name}`);
+        }
+      });
+    }
     return;
   }
   s.street = STREETS[STREETS.indexOf(s.street) + 1];
-  s.log.push(`${s.street[0].toUpperCase()}${s.street.slice(1)}`);
+  if (s.cards) dealBoardTo(s, s.street);
+  else s.log.push(STREET_TITLE[s.street]);
   s.toAct = nextSeat(s, s.dealer, (i) => needsToAct(s, i));
 }
 
@@ -417,14 +510,41 @@ function finishHand(s: TableState) {
   s.phase = s.seats.filter((p) => !p.out).length <= 1 ? 'gameOver' : 'handOver';
 }
 
-export function nextHand(state: TableState): TableState {
+export function nextHand(state: TableState, randInt: RandInt = cryptoRandInt): TableState {
   if (state.phase !== 'handOver') throw new Error('The hand is not over yet.');
   const s = structuredClone(state);
   const alive = (i: number) => !s.seats[i].out;
   let dealer = s.dealer;
   if (s.config.rotateButton || !alive(dealer)) dealer = nextSeat(s, dealer, alive);
-  startHand(s, dealer);
+  startHand(s, dealer, randInt);
   return s;
+}
+
+/** Seat `i`'s best hand with the board so far, once the flop is out (app-dealt cards only). */
+export function handOf(s: TableState, i: number): HandValue | null {
+  const hole = s.cards?.hole[i];
+  if (!s.cards || !hole || s.cards.board.length < 3) return null;
+  return bestHand([...hole, ...s.cards.board]);
+}
+
+/**
+ * At showdown with app-dealt cards: the best hand(s) among each pot's eligible players,
+ * in the shape `award` takes. Null when the app does not know the cards.
+ */
+export function suggestWinners(s: TableState): number[][] | null {
+  if (s.phase !== 'showdown' || !s.cards || s.cards.board.length < 5) return null;
+  return s.pots.map((pot) => {
+    let best = -1;
+    let winners: number[] = [];
+    for (const i of pot.eligible) {
+      const score = handOf(s, i)?.score ?? -1;
+      if (score > best) {
+        best = score;
+        winners = [i];
+      } else if (score === best) winners.push(i);
+    }
+    return winners;
+  });
 }
 
 /** All chips at the table; constant for the whole game. */
