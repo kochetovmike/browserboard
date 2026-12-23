@@ -174,7 +174,7 @@ export function Home() {
         </fieldset>
       </div>
       <header class="hero">
-        <h1>browserboard</h1>
+        <h1>BrowserBoard</h1>
         <p class="muted">
           {T(
             'Classic games that run entirely in your browser. Play the computer or a friend on the same screen, or run a poker night with real cards. No sign-up, no server.',

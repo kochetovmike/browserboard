@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-browserboard is a fully client-side games site: checkers and chess with AI opponents at five difficulty levels and same-window hot-seat play, plus Nard (long backgammon, hot-seat) and a Texas Hold'em chip tracker for playing with a real deck. It is deployed as a static site to free GitHub Pages. The design and its reasons are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); keep that file in sync when an architectural decision changes.
+BrowserBoard is a fully client-side games site: checkers and chess with AI opponents at five difficulty levels and same-window hot-seat play, plus Nard (long backgammon, hot-seat) and a Texas Hold'em chip tracker for playing with a real deck. It is deployed as a static site to free GitHub Pages. The design and its reasons are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); keep that file in sync when an architectural decision changes.
 
 Stack: TypeScript (strict) · Vite · Preact + @preact/signals · SVG boards · Vitest · Biome · npm.
 

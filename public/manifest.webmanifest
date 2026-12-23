@@ -1,6 +1,6 @@
 {
-  "name": "browserboard",
-  "short_name": "browserboard",
+  "name": "BrowserBoard",
+  "short_name": "BrowserBoard",
   "description": "Checkers, chess, nard and a Texas Hold'em chip tracker that run entirely in your browser.",
   "id": "./",
   "start_url": "./",

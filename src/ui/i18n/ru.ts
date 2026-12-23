@@ -49,8 +49,8 @@ export const ru: Record<Msg, string> = {
   // Install note
   'Install as app': 'Установить как приложение',
   'Install now': 'Установить',
-  'browserboard can be installed as an app: it gets its own icon and window, opens full screen and works offline.':
-    'browserboard можно установить как приложение: со своей иконкой и окном, на весь экран и без интернета.',
+  'BrowserBoard can be installed as an app: it gets its own icon and window, opens full screen and works offline.':
+    'BrowserBoard можно установить как приложение: со своей иконкой и окном, на весь экран и без интернета.',
   'In Safari, tap Share → Add to Home Screen.':
     'В Safari нажмите «Поделиться» → «На экран „Домой“».',
   'Open the Chrome menu ⋮ and choose Install app (or Add to Home screen).':

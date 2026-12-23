@@ -1,4 +1,4 @@
-# browserboard — Architecture
+# BrowserBoard — Architecture
 
 Status: **v0.1 implemented** (checkers and chess, AI with 5 levels, hot-seat play), plus Nard (long backgammon, hot-seat) and a Texas Hold'em chip tracker. Last updated 2026-12-21.
 

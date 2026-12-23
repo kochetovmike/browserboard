@@ -32,8 +32,8 @@ export const de = {
   // Install note
   'Install as app': 'Als App installieren',
   'Install now': 'Jetzt installieren',
-  'browserboard can be installed as an app: it gets its own icon and window, opens full screen and works offline.':
-    'browserboard lässt sich als App installieren: mit eigenem Symbol und Fenster, im Vollbild und auch offline.',
+  'BrowserBoard can be installed as an app: it gets its own icon and window, opens full screen and works offline.':
+    'BrowserBoard lässt sich als App installieren: mit eigenem Symbol und Fenster, im Vollbild und auch offline.',
   'In Safari, tap Share → Add to Home Screen.': 'Tippe in Safari auf Teilen → Zum Home-Bildschirm.',
   'Open the Chrome menu ⋮ and choose Install app (or Add to Home screen).':
     'Öffne das Chrome-Menü ⋮ und wähle „App installieren“ (oder „Zum Startbildschirm hinzufügen“).',

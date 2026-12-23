@@ -58,7 +58,7 @@ export function InstallNote() {
         <div class="install-pop">
           <p>
             {t(
-              'browserboard can be installed as an app: it gets its own icon and window, opens full screen and works offline.',
+              'BrowserBoard can be installed as an app: it gets its own icon and window, opens full screen and works offline.',
             )}
           </p>
           {installPrompt.value && (
