@@ -924,8 +924,15 @@ input[type="number"] {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 12px;
+  position: relative;
+  padding: 6px 54px 6px 12px;
   flex-wrap: wrap;
+}
+/* Always in the corner, also when the buttons wrap onto a second line. */
+.poker-bar .fullscreen {
+  position: absolute;
+  top: 6px;
+  right: 12px;
 }
 .poker-bar h1 {
   font-size: clamp(1rem, 2.4vmin, 1.5rem);
@@ -1993,28 +2000,23 @@ button.phole:focus-visible {
   position: relative;
   font-size: 0.85rem;
 }
-.install-note > summary {
-  list-style: none;
+.install-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--surface);
-  color: var(--muted);
-  cursor: pointer;
+  color: var(--text);
+  font-weight: 600;
   user-select: none;
 }
-.install-note > summary::-webkit-details-marker {
-  display: none;
+.install-button:hover,
+.install-button[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
 }
-.install-note > summary:hover,
-.install-note[open] > summary {
-  color: var(--text);
-  border-color: var(--accent);
-}
-.install-note > summary svg {
+.install-button svg {
   width: 15px;
   height: 15px;
   flex: none;
@@ -2089,6 +2091,26 @@ button.phole:focus-visible {
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
+}
+/* Full screen is the last thing at the top right, as in every game page's header. */
+.home-tools {
+  display: contents;
+}
+.home-tools .fullscreen {
+  order: 1;
+  align-self: flex-start;
+}
+@media (max-width: 920px) {
+  .home {
+    padding-top: 12px;
+  }
+  .home-tools {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
 }
 .lang-switch {
   width: 168px;

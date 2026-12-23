@@ -3,7 +3,6 @@ import { signal } from '@preact/signals';
 /** Chromium's install prompt event (not in the TypeScript DOM library). */
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
 /** The browser's own install dialog, when it offers one (Chrome, Edge, Samsung Internet). */
@@ -23,8 +22,8 @@ export const installed = signal(
  * stay open for days, so it also checks for a new deploy whenever it comes back to the
  * foreground, and `reloadWhenUpdated` switches to it.
  *
- * It also keeps the browser's install prompt, which fires once early on, for the
- * "Install as app" note on the home page.
+ * It also keeps the browser's install prompt event for the "Install as app" button on the
+ * home page. The browser decides when to send it, if at all.
  */
 export function registerServiceWorker(): void {
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -81,7 +80,8 @@ function reloadWhenUpdated(): void {
 export async function promptInstall(): Promise<void> {
   const e = installPrompt.value;
   if (!e) return;
-  await e.prompt();
-  await e.userChoice.catch(() => undefined);
-  installPrompt.value = null;
+  installPrompt.value = null; // each event can open the dialog only once
+  await e.prompt().catch(() => {
+    /* refused by the browser: the button shows the instructions next time */
+  });
 }

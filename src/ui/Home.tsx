@@ -9,6 +9,7 @@ import {
   savePrefs,
 } from '../session/storage';
 import { T, TX } from './Fixed';
+import { FullscreenButton } from './FullscreenButton';
 import { InstallNote } from './InstallNote';
 import { LANGS, lang, setLang, t, tx } from './i18n';
 import { NardCard } from './nard/NardCard';
@@ -138,7 +139,10 @@ export function Home() {
   return (
     <main class="home">
       <div class="home-top">
-        <InstallNote />
+        <div class="home-tools">
+          <InstallNote />
+          <FullscreenButton />
+        </div>
         <fieldset class="segmented lang-switch">
           <legend>{T('Language')}</legend>
           {LANGS.map((l) => (
