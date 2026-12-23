@@ -5,7 +5,7 @@
  * Strategy: precache the whole build on install (the site is small), then serve
  * everything cache-first, so the installed app starts and plays offline. A new deploy
  * changes `version`, hence the script, so the browser installs it, activates it at once
- * and drops the old cache; open pages keep running and pick it up on their next launch.
+ * and drops the old cache; open pages reload into it at a quiet moment (`src/ui/pwa.ts`).
  *
  * The GitHub Pages origin is shared with the owner's other project sites, so only caches
  * named `browserboard-*` are ever touched, and the worker's scope is this site's folder.

@@ -141,7 +141,7 @@ export const de = {
   Pass: 'Passen',
   Done: 'Fertig',
   'Play again': 'Noch einmal',
-  'Turn your phone sideways for a bigger board.': 'Dreh das Handy quer für ein größeres Brett.',
+  'Turn the page': 'Seite drehen',
   'Click a checker, then where it should go. A ring marks a move by several dice at once. Undo works until you press Done.':
     'Klicke auf einen Stein und dann auf sein Ziel. Ein Ring markiert einen Zug mit mehreren Würfeln auf einmal. Rückgängig geht, bis du „Fertig“ drückst.',
   Moves: 'Züge',

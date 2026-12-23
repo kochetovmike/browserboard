@@ -160,8 +160,7 @@ export const ru: Record<Msg, string> = {
   Pass: 'Пропустить',
   Done: 'Готово',
   'Play again': 'Сыграть ещё',
-  'Turn your phone sideways for a bigger board.':
-    'Поверните телефон горизонтально, и доска станет больше.',
+  'Turn the page': 'Повернуть страницу',
   'Click a checker, then where it should go. A ring marks a move by several dice at once. Undo works until you press Done.':
     'Нажмите на фишку, затем на место, куда она пойдёт. Кольцо отмечает ход сразу несколькими кубиками. Отменить ход можно, пока не нажато «Готово».',
   Moves: 'Ходы',

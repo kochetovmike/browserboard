@@ -23,6 +23,8 @@ export interface NardPrefs {
   config: NardConfig;
   board: BoardId;
   pieces: PieceSetId;
+  /** Keep the page upright on an upright phone instead of drawing it sideways. */
+  upright: boolean;
 }
 
 export function loadPrefs(): NardPrefs {
@@ -31,6 +33,7 @@ export function loadPrefs(): NardPrefs {
     config: normalizeConfig(p?.config),
     board: BOARDS.find((b) => b.id === p?.board)?.id ?? 'site',
     pieces: PIECE_SETS.find((b) => b.id === p?.pieces)?.id ?? 'site',
+    upright: p?.upright === true,
   };
 }
 export const savePrefs = (p: NardPrefs) => saveNardPrefs(p);

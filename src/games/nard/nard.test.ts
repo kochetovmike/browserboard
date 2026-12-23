@@ -144,6 +144,11 @@ describe('moving one checker by several dice', () => {
     expect([end?.board[7], end?.board[0], end?.needed]).toEqual([1, 14, 0]);
   });
 
+  it("offers Black's opening 5-1 as one move of six, from 13 to 19", () => {
+    const s = roll(openingRoll(newGame(), 3, 5), 5, 1);
+    expect(from(s, 12)).toEqual([13, 17, 18]);
+  });
+
   it('offers one to four steps for a double', () => {
     const s = roll(position({ 1: 1, 23: 14, 12: -15 }), 5, 5);
     expect(from(s, 1)).toEqual([6, 11, 16, 21]);

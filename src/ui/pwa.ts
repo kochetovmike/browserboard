@@ -21,7 +21,7 @@ export const installed = signal(
  * Registers the generated service worker (production builds only: `vite dev` has no
  * sw.js), which makes the site installable and playable offline. An installed app can
  * stay open for days, so it also checks for a new deploy whenever it comes back to the
- * foreground; the new version is used from the next launch.
+ * foreground, and `reloadWhenUpdated` switches to it.
  *
  * It also keeps the browser's install prompt, which fires once early on, for the
  * "Install as app" note on the home page.
@@ -37,6 +37,7 @@ export function registerServiceWorker(): void {
   });
 
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  reloadWhenUpdated();
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js')
@@ -49,6 +50,31 @@ export function registerServiceWorker(): void {
         /* unsupported context (e.g. private mode): the site still works online */
       });
   });
+}
+
+/**
+ * A new deploy takes over the page's service worker while the page still runs the old code.
+ * Reload to use it, but never under the player's hands: right after the start, when the app
+ * is in the background, or at the next change of page. Every page resumes after a reload.
+ */
+function reloadWhenUpdated(): void {
+  // Without a controller this is the first visit: already the newest code.
+  if (!navigator.serviceWorker.controller) return;
+  let updated = false;
+  let reloading = false;
+  const reload = () => {
+    if (!updated || reloading) return;
+    reloading = true;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    updated = true;
+    if (performance.now() < 8000 || document.visibilityState === 'hidden') reload();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') reload();
+  });
+  window.addEventListener('hashchange', reload);
 }
 
 /** Opens the browser's install dialog. */

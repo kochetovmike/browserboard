@@ -25,7 +25,8 @@ import { navigate } from '../router';
 import { Die } from './Dice';
 import { NardBoard } from './NardBoard';
 import { NardSetup } from './Setup';
-import { loadNard, loadPrefs } from './saved';
+import { loadNard, loadPrefs, savePrefs } from './saved';
+import { useNardView } from './view';
 
 const ROLL_MS = 650;
 const MAIN_LABELS: [Msg][] = [
@@ -44,7 +45,13 @@ export function Nard({ setup }: { setup: boolean }) {
 
 function NardTable({ initial }: { initial: SavedState<NardState> }) {
   const [game, setGame] = useState(initial);
-  const [look] = useState(loadPrefs);
+  const [look, setLook] = useState(loadPrefs);
+  const view = useNardView(look.upright);
+  const turnPage = () => {
+    const next = { ...look, upright: !look.upright };
+    setLook(next);
+    savePrefs(next);
+  };
   const [selected, setSelected] = useState<number | null>(null);
   const [spin, setSpin] = useState(0);
   const [rolling, setRolling] = useState(false);
@@ -198,17 +205,34 @@ function NardTable({ initial }: { initial: SavedState<NardState> }) {
   );
 
   return (
-    <main class="play nard" data-board={look.board} data-pieces={look.pieces}>
+    <main
+      class={`play nard${view.wide ? ' wide' : ''}${view.compact ? ' compact' : ''}${view.turned ? ' turned' : ''}`}
+      data-board={look.board}
+      data-pieces={look.pieces}
+    >
       <header class="play-header">
         <BackButton />
         <h1>{T('Nard')}</h1>
-        <span class={`muted poker-meta spaced${config.target > 0 ? ' match' : ''}`}>
+        <span class="muted poker-meta spaced">
           <span class="score-side">{T('White')}</span>
           {TX(`${s.score[0]} : ${s.score[1]}`)}
           <span class="score-side">{T('Black')}</span>
           {config.target > 0 && T('· to {n}', { n: config.target })}
         </span>
         <span class="spacer" />
+        {view.canTurn && (
+          <button
+            type="button"
+            class="ghost fullscreen"
+            aria-label={t('Turn the page')}
+            title={t('Turn the page')}
+            onClick={turnPage}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12h10v9H3zM8 8V3h9v8M13 3h1M14 8l3 3 3-3" />
+            </svg>
+          </button>
+        )}
         <FullscreenButton landscape />
       </header>
 
@@ -260,7 +284,6 @@ function NardTable({ initial }: { initial: SavedState<NardState> }) {
             </button>
           </div>
           {error && <p class="error">{tx(error)}</p>}
-          <p class="muted small nard-rotate">{T('Turn your phone sideways for a bigger board.')}</p>
           <p class="muted small nard-help">
             {T(
               'Click a checker, then where it should go. A ring marks a move by several dice at once. Undo works until you press Done.',
