@@ -1,3 +1,5 @@
+import type { Msg } from './i18n';
+
 /** Which platform's install instructions to show first. Pure, so it is unit-tested. */
 export type InstallPlatform = 'ios' | 'android' | 'mac-safari' | 'firefox' | 'desktop';
 
@@ -12,7 +14,7 @@ export function detectPlatform(ua: string, maxTouchPoints = 0): InstallPlatform 
   return 'desktop';
 }
 
-export const INSTALL_HINT: Record<InstallPlatform, string> = {
+export const INSTALL_HINT: Record<InstallPlatform, Msg> = {
   ios: 'In Safari, tap Share → Add to Home Screen.',
   android: 'Open the Chrome menu ⋮ and choose Install app (or Add to Home screen).',
   'mac-safari': 'In Safari, choose File → Add to Dock.',

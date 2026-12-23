@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { GameDefinition } from '../core/types';
+import { t, tPiece, tx } from './i18n';
 import { candidatesFor, resolveClick } from './moveInput';
 import type { PieceRenderer } from './pieces';
 
@@ -88,7 +89,7 @@ export function Board<P, M>(props: BoardProps<P, M>) {
       const interactive = sq >= 0 && (movable.has(sq) || isTarget);
       const label =
         sq >= 0
-          ? `${g.squareName(sq)}${piece ? `, ${def.sideNames[piece.side]} ${piece.kind}` : ''}`
+          ? `${g.squareName(sq)}${piece ? `, ${tx(def.sideNames[piece.side])} ${tPiece(def.id, piece.kind)}` : ''}`
           : undefined;
       const caption = sq >= 0 ? g.squareCaption?.(sq) : null;
       squares.push(
@@ -174,14 +175,14 @@ export function Board<P, M>(props: BoardProps<P, M>) {
   return (
     <div class="board-wrap">
       <svg class={`board board-${def.id}`} viewBox={`0 0 ${g.cols * S} ${g.rows * S}`}>
-        <title>{`${def.name} board`}</title>
+        <title>{t('{game} board', { game: def.name })}</title>
         {squares}
         <g class="coords">{labels}</g>
       </svg>
       {choice && (
-        <div class="chooser" role="dialog" aria-label="Choose move">
+        <div class="chooser" role="dialog" aria-label={t('Choose move')}>
           <div class="chooser-card">
-            <p>Choose</p>
+            <p>{t('Choose')}</p>
             <div class="chooser-options">
               {choice.map((m) => (
                 <button
@@ -193,12 +194,12 @@ export function Board<P, M>(props: BoardProps<P, M>) {
                     onMove(m);
                   }}
                 >
-                  {def.choiceLabel(m)}
+                  {tPiece(def.id, def.choiceLabel(m))}
                 </button>
               ))}
             </div>
             <button type="button" class="ghost" onClick={() => setChoice(null)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>

@@ -12,10 +12,12 @@ import {
   validateConfig,
 } from '../../games/poker/table';
 import { loadPokerPrefs, savePokerGame, savePokerPrefs } from '../../session/storage';
+import { BackButton } from '../BackButton';
 import { FullscreenButton } from '../FullscreenButton';
+import { t, tx } from '../i18n';
 import { navigate } from '../router';
 
-const placeholder = (i: number) => `Player ${i + 1}`;
+const placeholder = (i: number) => t('Player {n}', { n: i + 1 });
 
 /** A seat at setup: a human nickname, or a computer with a level. */
 interface Row {
@@ -79,10 +81,8 @@ export function PokerSetup() {
   return (
     <main class="home poker-setup">
       <header class="play-header">
-        <button type="button" class="ghost" onClick={() => navigate('#/')}>
-          ← Games
-        </button>
-        <h1>Texas Hold'em: new game</h1>
+        <BackButton />
+        <h1>{t("Texas Hold'em: new game")}</h1>
         <span class="spacer" />
         <FullscreenButton />
       </header>
@@ -90,7 +90,10 @@ export function PokerSetup() {
       <form class="card" onSubmit={start}>
         <fieldset class="players">
           <legend>
-            Players ({rows.length} of {MAX_PLAYERS}), in seating order clockwise
+            {t('Players ({n} of {max}), in seating order clockwise', {
+              n: rows.length,
+              max: MAX_PLAYERS,
+            })}
           </legend>
           <ol>
             {rows.map((row, i) => (
@@ -102,17 +105,17 @@ export function PokerSetup() {
                     value={row.name}
                     placeholder={placeholder(i)}
                     maxLength={16}
-                    aria-label={`Nickname of player ${i + 1}`}
+                    aria-label={t('Nickname of player {n}', { n: i + 1 })}
                     onInput={(e) => setRow(i, { name: e.currentTarget.value })}
                   />
                 ) : (
                   <span class="ai-fields">
-                    <span class="ai-tag" title="Computer player">
-                      AI
+                    <span class="ai-tag" title={t('Computer player')}>
+                      {t('AI')}
                     </span>
                     <select
                       value={row.name}
-                      aria-label={`Name of computer player ${i + 1}`}
+                      aria-label={t('Name of computer player {n}', { n: i + 1 })}
                       onChange={(e) => setRow(i, { name: e.currentTarget.value })}
                     >
                       {freeNames(i).map((n) => (
@@ -123,21 +126,21 @@ export function PokerSetup() {
                     </select>
                     <select
                       class="ai-level"
-                      title="Difficulty, 1 (easy) to 5 (strong)"
+                      title={t('Difficulty, 1 (easy) to 5 (strong)')}
                       value={row.ai}
-                      aria-label={`Level of computer player ${i + 1}`}
+                      aria-label={t('Level of computer player {n}', { n: i + 1 })}
                       onChange={(e) => setRow(i, { ai: Number(e.currentTarget.value) })}
                     >
                       {AI_LEVELS.map((l) => (
                         <option key={l} value={l}>
-                          Lv {l}
+                          {t('Lv {n}', { n: l })}
                         </option>
                       ))}
                     </select>
                   </span>
                 )}
                 {i === 0 ? (
-                  <span class="badge dealer" title="Deals the first hand">
+                  <span class="badge dealer" title={t('Deals the first hand')}>
                     D
                   </span>
                 ) : (
@@ -146,7 +149,7 @@ export function PokerSetup() {
                 <button
                   type="button"
                   class="ghost"
-                  aria-label={`Remove player ${i + 1}`}
+                  aria-label={t('Remove player {n}', { n: i + 1 })}
                   disabled={rows.length <= MIN_PLAYERS}
                   onClick={() => setRows(rows.filter((_, j) => j !== i))}
                 >
@@ -162,26 +165,30 @@ export function PokerSetup() {
               disabled={rows.length >= MAX_PLAYERS}
               onClick={() => setRows([...rows, { name: '', ai: null }])}
             >
-              + Add player
+              {t('+ Add player')}
             </button>
             <button
               type="button"
               class="add-player"
               disabled={!dealCards || rows.length >= MAX_PLAYERS}
               title={
-                dealCards ? 'Add a computer player' : 'Turn on Show cards to add computer players'
+                dealCards
+                  ? t('Add a computer player')
+                  : t('Turn on Show cards to add computer players')
               }
               onClick={addAi}
             >
-              + Add AI player
+              {t('+ Add AI player')}
             </button>
           </div>
-          {!dealCards && <p class="muted small">Computer players need "Show cards" below.</p>}
+          {!dealCards && (
+            <p class="muted small">{t('Computer players need "Show cards" below.')}</p>
+          )}
         </fieldset>
 
         <div class="row">
           <label for="poker-chips">
-            Starting chips
+            {t('Starting chips')}
             <select
               id="poker-chips"
               value={startingChips}
@@ -199,7 +206,7 @@ export function PokerSetup() {
             </select>
           </label>
           <label for="poker-bb">
-            Big blind (small blind)
+            {t('Big blind (small blind)')}
             <select
               id="poker-bb"
               value={bigBlind}
@@ -222,11 +229,13 @@ export function PokerSetup() {
           />
           <span class="switch" aria-hidden="true" />
           <span class="deal-text">
-            <strong>Show cards: deal the cards in the app</strong>
+            <strong>{t('Show cards: deal the cards in the app')}</strong>
             <span class="small">
               {dealCards
-                ? 'On: no deck needed. Cards come from a shuffled 6-deck shoe. Each player double-taps to peek at their own hand; the board is shown to everyone.'
-                : 'Off: you deal with a real deck and the app only keeps the chips.'}
+                ? t(
+                    'On: no deck needed. Cards come from a shuffled 6-deck shoe. Each player double-taps to peek at their own hand; the board is shown to everyone.',
+                  )
+                : t('Off: you deal with a real deck and the app only keeps the chips.')}
             </span>
           </span>
         </label>
@@ -237,18 +246,19 @@ export function PokerSetup() {
             checked={rotateButton}
             onChange={(e) => setRotate(e.currentTarget.checked)}
           />
-          Pass the dealer button clockwise after each hand
+          {t('Pass the dealer button clockwise after each hand')}
         </label>
 
         <p class="muted small">
-          Player 1 deals the first hand. The next two players post the small and big blind
-          (heads-up, the dealer posts the small blind).
+          {t(
+            'Player 1 deals the first hand. The next two players post the small and big blind (heads-up, the dealer posts the small blind).',
+          )}
         </p>
 
-        {error && <p class="error">{error}</p>}
+        {error && <p class="error">{tx(error)}</p>}
         <div class="card-actions">
           <button type="submit" class="primary" disabled={error !== null}>
-            Start game
+            {t('Start game')}
           </button>
         </div>
       </form>

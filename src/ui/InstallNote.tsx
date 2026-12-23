@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { t } from './i18n';
 import { detectPlatform, INSTALL_HINT } from './installHint';
 import { installed, installPrompt, promptInstall } from './pwa';
 
@@ -40,31 +41,33 @@ export function InstallNote() {
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M8 2.5v7.5M5 7l3 3 3-3M3 12.5h10" />
         </svg>
-        Install as app
+        {t('Install as app')}
       </summary>
       <div class="install-pop">
         <p>
-          browserboard can be installed as an app: it gets its own icon and window, opens full
-          screen and works offline.
+          {t(
+            'browserboard can be installed as an app: it gets its own icon and window, opens full screen and works offline.',
+          )}
         </p>
         {installPrompt.value && (
           <button type="button" class="primary" onClick={() => promptInstall()}>
-            Install now
+            {t('Install now')}
           </button>
         )}
-        <p class="install-hint">{hint}</p>
+        <p class="install-hint">{t(hint)}</p>
         <ul>
           <li>
-            <b>Android</b>: Chrome menu ⋮ → Install app.
+            <b>Android</b>: {t('Chrome menu ⋮ → Install app.')}
           </li>
           <li>
-            <b>iPhone, iPad</b>: Safari Share → Add to Home Screen.
+            <b>iPhone, iPad</b>: {t('Safari Share → Add to Home Screen.')}
           </li>
           <li>
-            <b>Chrome, Edge</b> on a computer: install icon in the address bar, or menu → Install.
+            <b>Chrome, Edge</b> {t('on a computer')}:{' '}
+            {t('install icon in the address bar, or menu → Install.')}
           </li>
           <li>
-            <b>Safari on Mac</b>: File → Add to Dock.
+            <b>{t('Safari on Mac')}</b>: {t('File → Add to Dock.')}
           </li>
         </ul>
       </div>

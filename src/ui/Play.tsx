@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { type GameDefinition, type GameStatus, other, type Side } from '../core/types';
 import { GameSession } from '../session/GameSession';
 import { type GameConfig, loadSavedGame } from '../session/storage';
+import { BackButton } from './BackButton';
 import { Board } from './Board';
 import { FullscreenButton } from './FullscreenButton';
+import { t, tx } from './i18n';
 import { PIECES } from './pieces';
-import { navigate, type PlayRoute, playHash, replaceHash } from './router';
+import { type PlayRoute, playHash, replaceHash } from './router';
 
 function createSession(def: GameDefinition, route: PlayRoute): GameSession {
   if (route.resume) {
@@ -28,9 +30,12 @@ function createSession(def: GameDefinition, route: PlayRoute): GameSession {
 }
 
 function statusText(def: GameDefinition, s: GameStatus, toMove: Side, thinking: boolean) {
-  if (s.kind === 'win') return `${def.sideNames[s.winner]} wins — ${s.reason}`;
-  if (s.kind === 'draw') return `Draw — ${s.reason}`;
-  return `${def.sideNames[toMove]} to move${thinking ? ' · thinking…' : ''}`;
+  if (s.kind === 'win') {
+    return t('{side} wins — {reason}', { side: def.sideNames[s.winner], reason: s.reason });
+  }
+  if (s.kind === 'draw') return t('Draw — {reason}', { reason: s.reason });
+  const status = t('{side} to move', { side: def.sideNames[toMove] });
+  return thinking ? `${status} · ${t('thinking…')}` : status;
 }
 
 export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) {
@@ -89,23 +94,21 @@ export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) 
   const playerTag = (side: Side) => (
     <div class={`player${toMove === side && status.kind === 'ongoing' ? ' active' : ''}`}>
       <span class={`swatch ${def.id}-${side}`} aria-hidden="true" />
-      <span class="player-name">{session.players[side].label}</span>
-      <span class="player-side">{def.sideNames[side]}</span>
+      <span class="player-name">{tx(session.players[side].label)}</span>
+      <span class="player-side">{tx(def.sideNames[side])}</span>
     </div>
   );
 
   return (
     <main class="play">
       <header class="play-header">
-        <button type="button" class="ghost" onClick={() => navigate('#/')}>
-          ← Games
-        </button>
-        <h1>{def.name}</h1>
+        <BackButton />
+        <h1>{tx(def.name)}</h1>
         <span class="spacer" />
         <FullscreenButton />
       </header>
       <div class="play-layout">
-        <section class="board-col" aria-label="Board">
+        <section class="board-col" aria-label={t('Board')}>
           {playerTag(top)}
           <Board
             def={def}
@@ -122,19 +125,19 @@ export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) 
           <p class={`status ${status.kind}`} role="status" aria-live="polite">
             {statusText(def, status, toMove, thinking)}
           </p>
-          {error && <p class="error">{error}</p>}
+          {error && <p class="error">{tx(error)}</p>}
           <div class="actions">
             <button type="button" onClick={() => session.undo()} disabled={!session.canUndo}>
-              Undo
+              {t('Undo')}
             </button>
             <button type="button" onClick={() => setFlipped(!flipped)}>
-              Flip board
+              {t('Flip board')}
             </button>
             <button type="button" class="primary" onClick={newGame}>
-              New game
+              {t('New game')}
             </button>
           </div>
-          <ol class="moves" aria-label="Move list">
+          <ol class="moves" aria-label={t('Move list')}>
             {rows.map((r) => (
               <li key={r.n}>
                 <span class="num">{r.n}.</span>

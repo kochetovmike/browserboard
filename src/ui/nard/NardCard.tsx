@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { navigate } from '../router';
 import { Die } from './Dice';
 import { loadNard } from './Nard';
@@ -14,21 +15,22 @@ export function NardCard() {
           <Die value={5} spin={0} />
         </div>
         <div>
-          <h2>Nard</h2>
-          <p class="muted">Long backgammon for two</p>
+          <h2>{t('Nard')}</h2>
+          <p class="muted">{t('Long backgammon for two')}</p>
         </div>
       </div>
       <p class="muted small">
-        Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Two
-        players on one screen.
+        {t(
+          'Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Two players on one screen.',
+        )}
       </p>
       <div class="card-actions">
         <button type="button" class="primary" onClick={() => navigate('#/nard?new=1')}>
-          New game
+          {t('New game')}
         </button>
         {canResume && (
           <button type="button" onClick={() => navigate('#/nard')}>
-            Continue
+            {t('Continue')}
           </button>
         )}
       </div>

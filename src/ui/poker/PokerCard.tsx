@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { navigate } from '../router';
 import { loadPoker } from './Poker';
 
@@ -24,21 +25,22 @@ export function PokerCard() {
           <CardIcon />
         </div>
         <div>
-          <h2>Texas Hold'em</h2>
-          <p class="muted">Poker chips without the chips</p>
+          <h2>{t("Texas Hold'em")}</h2>
+          <p class="muted">{t('Poker chips without the chips')}</p>
         </div>
       </div>
       <p class="muted small">
-        2 to 8 players around one screen. Deal from a real deck; the app keeps the stacks, blinds,
-        bets and pots.
+        {t(
+          '2 to 8 players around one screen. Deal from a real deck; the app keeps the stacks, blinds, bets and pots.',
+        )}
       </p>
       <div class="card-actions">
         <button type="button" class="primary" onClick={() => navigate('#/poker?new=1')}>
-          New game
+          {t('New game')}
         </button>
         {canResume && (
           <button type="button" onClick={() => navigate('#/poker')}>
-            Continue (hand {saved.state.hand})
+            {t('Continue (hand {n})', { n: saved.state.hand })}
           </button>
         )}
       </div>

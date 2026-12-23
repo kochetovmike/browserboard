@@ -331,6 +331,9 @@ select {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+.setup-row {
+  grid-template-columns: 2fr 3fr;
+}
 .row label {
   font-size: 0.85rem;
   color: var(--muted);
@@ -838,6 +841,12 @@ input[type="number"] {
 }
 .poker-bar button {
   white-space: nowrap;
+}
+/* A phone on its side: the title would push the buttons onto a second line. */
+@media (max-height: 500px) {
+  .poker-bar h1 {
+    display: none;
+  }
 }
 .poker-meta {
   white-space: nowrap;
@@ -1472,12 +1481,12 @@ button.phole:focus-visible {
 }
 @media (orientation: landscape) and (min-width: 480px) {
   .play.nard {
-    --side: clamp(170px, 24vw, 300px);
+    --side: clamp(200px, 24vw, 300px);
     display: grid;
     /* 746 / 500 is the board's viewBox. */
     grid-template-columns:
-      min(100% - var(--side) - 12px, (100dvh - 16px) * 746 / 500)
-      minmax(0, 340px);
+      minmax(0, 340px)
+      min(100% - var(--side) - 12px, (100dvh - 16px) * 746 / 500);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     column-gap: 12px;
     row-gap: 6px;
@@ -1493,10 +1502,11 @@ button.phole:focus-visible {
   .nard > .play-header,
   .nard .player,
   .nard .panel {
-    grid-column: 2;
+    grid-column: 1;
     min-width: 0;
   }
   .nard > .play-header {
+    flex-wrap: nowrap;
     grid-row: 1;
     margin: 0;
   }
@@ -1505,7 +1515,7 @@ button.phole:focus-visible {
     overflow-y: auto;
   }
   .nard-board {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 1 / -1;
     align-self: center;
   }
@@ -1513,6 +1523,7 @@ button.phole:focus-visible {
 /* A phone on its side: only what is needed to play. */
 @media (orientation: landscape) and (min-width: 480px) and (max-height: 560px) {
   .nard .play-header h1,
+  .nard .score-side,
   .nard .poker-log,
   .nard-help {
     display: none;
@@ -1524,12 +1535,16 @@ button.phole:focus-visible {
   .nard .play-header button {
     padding: 4px;
   }
+  .nard .play-header .back {
+    width: 32px;
+    height: 32px;
+  }
   .nard .player {
     padding: 2px 8px;
     font-size: 0.85rem;
   }
   .nard .player-side {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
   }
   .nard .panel {
     gap: 6px;
@@ -1648,6 +1663,30 @@ button.phole:focus-visible {
   letter-spacing: 0.06em;
 }
 
+/* Arrow back to the home page, top left on every game page. */
+.back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text);
+}
+.back:hover {
+  color: var(--accent);
+}
+.back svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ---------- Install note (home page) ---------- */
 .install-note {
   position: relative;
@@ -1749,6 +1788,9 @@ button.phole:focus-visible {
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
+}
+.lang-switch {
+  width: 168px;
 }
 .style-switch {
   width: 360px;

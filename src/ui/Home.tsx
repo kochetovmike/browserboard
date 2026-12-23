@@ -9,6 +9,7 @@ import {
   savePrefs,
 } from '../session/storage';
 import { InstallNote } from './InstallNote';
+import { LANGS, lang, setLang, t, tx } from './i18n';
 import { NardCard } from './nard/NardCard';
 import { checkersPiece, chessPiece } from './pieces';
 import { PokerCard } from './poker/PokerCard';
@@ -63,13 +64,13 @@ function GameCard({ def }: { def: GameDefinition }) {
       <div class="card-head">
         <div class="card-icon">{ICONS[def.id]?.()}</div>
         <div>
-          <h2>{def.name}</h2>
-          <p class="muted">{def.tagline}</p>
+          <h2>{tx(def.name)}</h2>
+          <p class="muted">{tx(def.tagline)}</p>
         </div>
       </div>
 
       <fieldset class="segmented">
-        <legend>Opponent</legend>
+        <legend>{t('Opponent')}</legend>
         {(['ai', 'hotseat'] as Mode[]).map((m) => (
           <label key={m}>
             <input
@@ -78,15 +79,15 @@ function GameCard({ def }: { def: GameDefinition }) {
               checked={prefs.mode === m}
               onChange={() => update({ mode: m })}
             />
-            <span>{m === 'ai' ? 'Computer' : 'Two players'}</span>
+            <span>{m === 'ai' ? t('Computer') : t('Two players')}</span>
           </label>
         ))}
       </fieldset>
 
       {prefs.mode === 'ai' && (
-        <div class="row">
+        <div class="row setup-row">
           <label for={id('level')}>
-            Difficulty
+            {t('Difficulty')}
             <select
               id={id('level')}
               value={prefs.level}
@@ -94,13 +95,13 @@ function GameCard({ def }: { def: GameDefinition }) {
             >
               {def.aiLevels.map((l) => (
                 <option key={l.level} value={l.level}>
-                  {l.name}
+                  {tx(l.name)}
                 </option>
               ))}
             </select>
           </label>
           <label for={id('side')}>
-            Play as
+            {t('Play as')}
             <select
               id={id('side')}
               value={String(prefs.side)}
@@ -109,9 +110,9 @@ function GameCard({ def }: { def: GameDefinition }) {
                 update({ side: v === 'random' ? 'random' : (Number(v) as Side) });
               }}
             >
-              <option value="0">{def.sideNames[0]} (moves first)</option>
-              <option value="1">{def.sideNames[1]}</option>
-              <option value="random">Random</option>
+              <option value="0">{t('{side} (moves first)', { side: def.sideNames[0] })}</option>
+              <option value="1">{tx(def.sideNames[1])}</option>
+              <option value="random">{t('Random')}</option>
             </select>
           </label>
         </div>
@@ -119,11 +120,11 @@ function GameCard({ def }: { def: GameDefinition }) {
 
       <div class="card-actions">
         <button type="button" class="primary" onClick={start}>
-          New game
+          {t('New game')}
         </button>
         {canResume && (
           <button type="button" onClick={resume}>
-            Continue ({saved.moves.length} moves)
+            {t('Continue ({n} moves)', { n: saved.moves.length })}
           </button>
         )}
       </div>
@@ -136,8 +137,23 @@ export function Home() {
     <main class="home">
       <div class="home-top">
         <InstallNote />
+        <fieldset class="segmented lang-switch">
+          <legend>{t('Language')}</legend>
+          {LANGS.map((l) => (
+            <label key={l.id} title={l.label}>
+              <input
+                type="radio"
+                name="site-lang"
+                aria-label={l.label}
+                checked={lang.value === l.id}
+                onChange={() => setLang(l.id)}
+              />
+              <span lang={l.id}>{l.name}</span>
+            </label>
+          ))}
+        </fieldset>
         <fieldset class="segmented style-switch">
-          <legend>Style</legend>
+          <legend>{t('Style')}</legend>
           {STYLES.map((st) => (
             <label key={st.id}>
               <input
@@ -146,7 +162,7 @@ export function Home() {
                 checked={style.value === st.id}
                 onChange={() => setStyle(st.id)}
               />
-              <span>{st.name}</span>
+              <span>{t(st.name)}</span>
             </label>
           ))}
         </fieldset>
@@ -154,8 +170,9 @@ export function Home() {
       <header class="hero">
         <h1>browserboard</h1>
         <p class="muted">
-          Classic games that run entirely in your browser. Play the computer or a friend on the same
-          screen, or run a poker night with real cards. No sign-up, no server.
+          {t(
+            'Classic games that run entirely in your browser. Play the computer or a friend on the same screen, or run a poker night with real cards. No sign-up, no server.',
+          )}
         </p>
       </header>
       <div class="cards">
@@ -166,9 +183,9 @@ export function Home() {
         <PokerCard />
       </div>
       <footer class="foot muted">
-        <p>Your games are saved in this browser only.</p>
+        <p>{t('Your games are saved in this browser only.')}</p>
         <p>
-          MIT license · © 2026{' '}
+          {t('MIT license')} · © 2026{' '}
           <a href="https://kochetovmike.github.io/" target="_blank" rel="noopener">
             Michael Kochetov
           </a>

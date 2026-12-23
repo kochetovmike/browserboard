@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 const PIPS: Record<number, [number, number][]> = {
   1: [[50, 50]],
   2: [
@@ -55,7 +57,7 @@ export function Die({
       viewBox="0 0 100 100"
       class={`die ${tone}${used ? ' used' : ''}${spin > 0 ? ' rolling' : ''}`}
       role="img"
-      aria-label={label ?? `${value}${used ? ', used' : ''}`}
+      aria-label={label ?? (used ? t('{n}, used', { n: value }) : String(value))}
     >
       <rect x="4" y="4" width="92" height="92" rx="18" class="die-face" />
       {(PIPS[value] ?? []).map(([x, y]) => (

@@ -1,4 +1,5 @@
 import { countAt, type NardState, OFF, type Route, type Step } from '../../games/nard/nard';
+import { t } from '../i18n';
 
 /**
  * Long Nardy board, drawn in SVG. Points 1–12 run right to left along the top (White's
@@ -60,7 +61,9 @@ export function NardBoard({
     const n = white || black;
     const tone = white ? 'white' : 'black';
     const interactive = sources.has(a) || targets.has(a);
-    const name = `Point ${a + 1}${n ? `, ${n} ${tone}` : ', empty'}`;
+    const name = n
+      ? t('Point {n}, {count} {side}', { n: a + 1, count: n, side: white ? 'White' : 'Black' })
+      : t('Point {n}, empty', { n: a + 1 });
     points.push(
       // Points get role="button" only while they can be clicked; see Board.tsx.
       // biome-ignore lint/a11y/noStaticElementInteractions: role is set when interactive
@@ -69,7 +72,13 @@ export function NardBoard({
         class={`npoint${interactive ? ' interactive' : ''}${selected === a ? ' selected' : ''}`}
         role={interactive ? 'button' : undefined}
         tabIndex={interactive ? 0 : undefined}
-        aria-label={interactive ? `${name}${selected === a ? ', selected' : ''}` : undefined}
+        aria-label={
+          interactive
+            ? selected === a
+              ? t('{label}, selected', { label: name })
+              : name
+            : undefined
+        }
         onClick={() => interactive && onPoint(a)}
         onKeyDown={(e) => {
           if (interactive && (e.key === 'Enter' || e.key === ' ')) {
@@ -157,7 +166,7 @@ export function NardBoard({
   };
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} class="nard-board" aria-label="Nard board">
+    <svg viewBox={`0 0 ${W} ${H}`} class="nard-board" aria-label={t('Nard board')}>
       <rect x={TRAY} y={TOP} width={PW * 12 + BAR} height={BOTTOM - TOP} class="nfield" />
       <rect x={TRAY + 6 * PW} y={TOP} width={BAR} height={BOTTOM - TOP} class="nbar" />
       {tray(0)}
@@ -169,7 +178,7 @@ export function NardBoard({
           class="npoint interactive"
           role="button"
           tabIndex={0}
-          aria-label="Bear off"
+          aria-label={t('Bear off')}
           onClick={onOff}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {

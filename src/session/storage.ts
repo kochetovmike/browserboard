@@ -85,3 +85,7 @@ export const savePokerPrefs = (p: PokerSetupPrefs) => write('poker:prefs', p);
 /** Site-wide visual style id (see ui/theme.ts). */
 export const loadStyle = () => read<string>('style');
 export const saveStyle = (id: string) => write('style', id);
+
+/** Site-wide language id (see ui/i18n). */
+export const loadLang = () => read<string>('lang');
+export const saveLang = (id: string) => write('lang', id);

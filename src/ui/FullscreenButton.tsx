@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { t } from './i18n';
 
 /**
  * Toggles browser full screen through the standard Fullscreen API. Browsers only allow it
@@ -41,8 +42,8 @@ export function FullscreenButton({ landscape = false }: { landscape?: boolean })
     <button
       type="button"
       class="ghost fullscreen"
-      aria-label={on ? 'Exit full screen' : 'Full screen'}
-      title={on ? 'Exit full screen' : 'Full screen'}
+      aria-label={on ? t('Exit full screen') : t('Full screen')}
+      title={on ? t('Exit full screen') : t('Full screen')}
       onClick={toggle}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
