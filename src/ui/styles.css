@@ -34,6 +34,7 @@
   --crown-edge: #8a6a12;
   --nard-tri-a: #a65a3a;
   --nard-tri-b: #3f6b58;
+  --nard-sum: #143c32;
   --room-1: #24332d;
   --room-2: #0d1411;
   --felt-1: #2f7a5a;
@@ -92,6 +93,7 @@
   --nard-num: #f3e8cc;
   --nard-tri-a: #8b1e1e;
   --nard-tri-b: #1f2f27;
+  --nard-sum: #143c32;
   --room-1: #3a2416;
   --room-2: #140b06;
   --felt-1: #148a4e;
@@ -133,6 +135,7 @@
   --nard-num: #7ff6ff;
   --nard-tri-a: #a3158c;
   --nard-tri-b: #00849c;
+  --nard-sum: #fbf8f1;
   --room-1: #1c0b38;
   --room-2: #04020a;
   --felt-1: #1d1658;
@@ -1436,6 +1439,11 @@ button.phole:focus-visible {
   stroke-width: 2px;
   pointer-events: none;
 }
+.ntarget.sum {
+  fill: var(--nard-field);
+  stroke: var(--nard-sum);
+  stroke-width: 5px;
+}
 .ntray {
   fill: rgba(0, 0, 0, 0.25);
 }
@@ -1450,6 +1458,102 @@ button.phole:focus-visible {
 .noff.black {
   fill: var(--dark-piece);
   stroke: #8a7f6f;
+}
+
+/* Landscape: the board takes the full height of the screen and everything else moves into
+   a side column. The wrappers dissolve (display: contents) so one grid places it all. */
+.nard-rotate {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 760px) {
+  .nard-rotate {
+    display: block;
+  }
+}
+@media (orientation: landscape) and (min-width: 480px) {
+  .play.nard {
+    --side: clamp(170px, 24vw, 300px);
+    display: grid;
+    /* 746 / 500 is the board's viewBox. */
+    grid-template-columns:
+      min(100% - var(--side) - 12px, (100dvh - 16px) * 746 / 500)
+      minmax(0, 340px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 6px;
+    justify-content: center;
+    max-width: none;
+    height: 100dvh;
+    padding: 8px;
+  }
+  .nard-layout,
+  .nard-col {
+    display: contents;
+  }
+  .nard > .play-header,
+  .nard .player,
+  .nard .panel {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .nard > .play-header {
+    grid-row: 1;
+    margin: 0;
+  }
+  .nard .panel {
+    grid-row: 3;
+    overflow-y: auto;
+  }
+  .nard-board {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+}
+/* A phone on its side: only what is needed to play. */
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 560px) {
+  .nard .play-header h1,
+  .nard .poker-log,
+  .nard-help {
+    display: none;
+  }
+  .nard .play-header {
+    gap: 0 4px;
+    font-size: 0.8rem;
+  }
+  .nard .play-header button {
+    padding: 4px;
+  }
+  .nard .player {
+    padding: 2px 8px;
+    font-size: 0.85rem;
+  }
+  .nard .player-side {
+    font-size: 0.75rem;
+  }
+  .nard .panel {
+    gap: 6px;
+    padding: 8px;
+  }
+  .nard .status {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+  .nard .dice-row {
+    min-height: 40px;
+  }
+  .nard .die {
+    width: 38px;
+    height: 38px;
+  }
+  .nard .actions {
+    gap: 6px;
+  }
+  .nard .actions button {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
 }
 
 .dice-row {

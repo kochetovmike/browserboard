@@ -3,6 +3,7 @@ import { randomDie } from './dice';
 import {
   CHECKERS,
   endTurn,
+  legalRoutes,
   legalSteps,
   type NardState,
   newGame,
@@ -120,6 +121,71 @@ describe('use-most-dice rules', () => {
     // 10+2=12 is Black's head; 10+4=14 is open but then 14+2=16 is held.
     expect(s.needed).toBe(1);
     expect(legalSteps(s).map((st) => st.die)).toEqual([4]);
+  });
+});
+
+describe('moving one checker by several dice', () => {
+  const from = (s: NardState, p: number) =>
+    legalRoutes(s, p)
+      .map((r) => r.to)
+      .sort((a, b) => a - b);
+
+  it('offers the sum of two dice next to each single die', () => {
+    const s = roll(whiteToRoll(), 3, 4);
+    expect(from(s, 0)).toEqual([3, 4, 7]);
+    const sum = legalRoutes(s, 0).find((r) => r.to === 7);
+    const end = sum?.steps.reduce(play, s);
+    expect([end?.board[7], end?.board[0], end?.needed]).toEqual([1, 14, 0]);
+  });
+
+  it('offers one to four steps for a double', () => {
+    const s = roll(position({ 1: 1, 23: 14, 12: -15 }), 5, 5);
+    expect(from(s, 1)).toEqual([6, 11, 16, 21]);
+    expect(legalRoutes(s, 1).find((r) => r.to === 21)?.steps).toHaveLength(4);
+  });
+
+  it('goes round a held point if one order is open, and not at all if both are held', () => {
+    const one = roll(position({ 1: 1, 23: 14, 4: -1, 12: -14 }), 3, 4);
+    expect(
+      legalRoutes(one, 1)
+        .find((r) => r.to === 8)
+        ?.steps.map((st) => st.die),
+    ).toEqual([4, 3]);
+    const both = roll(position({ 1: 1, 23: 14, 4: -1, 5: -1, 12: -13 }), 3, 4);
+    expect(from(both, 1)).toEqual([]);
+  });
+
+  it('stops a double at the first held point', () => {
+    const s = roll(position({ 1: 1, 23: 14, 16: -1, 12: -14 }), 5, 5);
+    expect(from(s, 1)).toEqual([6, 11]);
+  });
+
+  it('bears off with the fewest and smallest dice', () => {
+    const s = roll(position({ 21: 1, 23: 2, 12: -15 }, 0, [12, 0]), 6, 3);
+    const off = legalRoutes(s, 21).find((r) => r.to === OFF);
+    expect(off?.steps.map((st) => st.die)).toEqual([3]);
+  });
+
+  it.each([7, 8])('only offers routes that can be played (random game %i)', (start) => {
+    let seed = start;
+    const die = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return 1 + (Math.floor(seed / 65536) % 6);
+    };
+    let s = whiteToRoll();
+    while (s.phase !== 'over') {
+      s = roll(s, die(), die());
+      while (s.phase === 'move' && s.needed > 0) {
+        const sources = [...new Set(legalSteps(s).map((st) => st.from))];
+        const routes = sources.flatMap((p) => legalRoutes(s, p));
+        const singles = routes.filter((r) => r.steps.length === 1);
+        expect(tos(singles.map((r) => r.steps[0]))).toEqual(tos(legalSteps(s)));
+        for (const r of routes) r.steps.reduce(play, s);
+        s = routes[die() % routes.length].steps.reduce(play, s);
+      }
+      if (s.phase === 'move') s = endTurn(s);
+    }
+    expect(total(s)).toBe(2 * CHECKERS);
   });
 });
 

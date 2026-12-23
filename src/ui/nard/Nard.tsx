@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { rollTwo } from '../../games/nard/dice';
 import {
   endTurn,
+  legalRoutes,
   legalSteps,
   type NardState,
   newGame,
@@ -9,9 +10,9 @@ import {
   openingRoll,
   pipCount,
   play,
+  type Route,
   roll,
   SIDE_NAMES,
-  type Step,
 } from '../../games/nard/nard';
 import { loadNardGame, type SavedState, saveNardGame } from '../../session/storage';
 import { FullscreenButton } from '../FullscreenButton';
@@ -49,6 +50,7 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const steps = useMemo(() => legalSteps(s), [s]);
+  const routes = useMemo(() => (selected === null ? [] : legalRoutes(s, selected)), [s, selected]);
 
   /** `undoable` keeps the previous state on the in-turn undo stack. */
   const commit = (next: NardState, undoable: boolean) => {
@@ -76,15 +78,14 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
       timer.current = window.setTimeout(() => setRolling(false), ROLL_MS);
     });
 
-  const doStep = (st: Step) => attempt(() => commit(play(s, st), true));
+  // A move by the sum of the dice is one commit, so one Undo takes all of it back.
+  const doRoute = (r: Route) => attempt(() => commit(r.steps.reduce(play, s), true));
   const pick = (to: number) => {
-    // Several dice can reach the same place (bearing off): spend the smallest.
-    const options = steps.filter((st) => st.from === selected && st.to === to);
-    options.sort((x, y) => x.die - y.die);
-    if (options.length) doStep(options[0]);
+    const route = routes.find((r) => r.to === to);
+    if (route) doRoute(route);
   };
   const onPoint = (a: number) => {
-    if (selected !== null && steps.some((st) => st.from === selected && st.to === a)) pick(a);
+    if (routes.some((r) => r.to === a)) pick(a);
     else setSelected(selected === a || !steps.some((st) => st.from === a) ? null : a);
   };
   const undo = () => {
@@ -148,7 +149,7 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
           White {s.score[0]} : {s.score[1]} Black
         </span>
         <span class="spacer" />
-        <FullscreenButton />
+        <FullscreenButton landscape />
       </header>
 
       <div class="play-layout nard-layout">
@@ -165,6 +166,7 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
           <NardBoard
             s={s}
             steps={steps}
+            routes={routes}
             selected={selected}
             disabled={rolling || s.phase !== 'move'}
             onPoint={onPoint}
@@ -229,8 +231,10 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
               New game
             </button>
           </div>
-          <p class="muted small">
-            Click a checker, then where it should go. Undo works until you press Done.
+          <p class="muted small nard-rotate">Turn your phone sideways for a bigger board.</p>
+          <p class="muted small nard-help">
+            Click a checker, then where it should go. A ring marks a move by several dice at once.
+            Undo works until you press Done.
           </p>
           <ol class="poker-log" aria-label="Moves">
             {s.log.slice(-14).map((line, k) => (

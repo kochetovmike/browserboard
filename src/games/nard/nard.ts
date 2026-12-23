@@ -214,8 +214,12 @@ function maxPlayable(s: NardState, memo = new Map<string, number>()): number {
 
 /** Steps the side to move may play now, with every rule applied. */
 export function legalSteps(s: NardState): Step[] {
+  return stepsFrom(s, new Map());
+}
+
+/** `memo` may be shared between positions of the same turn. */
+function stepsFrom(s: NardState, memo: Map<string, number>): Step[] {
   if (s.phase !== 'move' || s.needed === 0) return [];
-  const memo = new Map<string, number>();
   let steps = singleSteps(s).filter((st) => {
     const next = structuredClone(s);
     applyStep(next, st);
@@ -228,6 +232,45 @@ export function legalSteps(s: NardState): Step[] {
     if (steps.some((st) => st.die === hi)) steps = steps.filter((st) => st.die === hi);
   }
   return steps;
+}
+
+/** One checker's move with one or more dice, played as consecutive legal steps. */
+export interface Route {
+  from: number;
+  to: number;
+  steps: Step[];
+}
+
+/**
+ * Everywhere the checker on `from` can go now, including by the sum of several dice (3 + 4, or up
+ * to four times a double). Every stop on the way must be a legal step itself. When several
+ * routes reach the same place, only the one with the fewest, then smallest, dice is kept.
+ */
+export function legalRoutes(s: NardState, from: number): Route[] {
+  const memo = new Map<string, number>();
+  const found = new Map<number, Route>();
+  let layer = stepsFrom(s, memo)
+    .filter((st) => st.from === from)
+    .map((st) => ({ state: s, before: [] as Step[], st }));
+  // Breadth first: routes with fewer dice are found first.
+  while (layer.length) {
+    layer.sort((a, b) => a.st.die - b.st.die);
+    const next: typeof layer = [];
+    for (const { state, before, st } of layer) {
+      const steps = [...before, st];
+      if (found.has(st.to)) continue;
+      found.set(st.to, { from, to: st.to, steps });
+      if (st.to === OFF) continue;
+      const after = structuredClone(state);
+      applyStep(after, st);
+      after.needed--;
+      for (const n of stepsFrom(after, memo)) {
+        if (n.from === st.to) next.push({ state: after, before: steps, st: n });
+      }
+    }
+    layer = next;
+  }
+  return [...found.values()];
 }
 
 const pointName = (a: number) => (a === OFF ? 'off' : String(a + 1));

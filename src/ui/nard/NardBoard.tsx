@@ -1,4 +1,4 @@
-import { countAt, type NardState, OFF, type Step } from '../../games/nard/nard';
+import { countAt, type NardState, OFF, type Route, type Step } from '../../games/nard/nard';
 
 /**
  * Long Nardy board, drawn in SVG. Points 1–12 run right to left along the top (White's
@@ -28,6 +28,7 @@ function checkerY(a: number, k: number) {
 export function NardBoard({
   s,
   steps,
+  routes,
   selected,
   disabled,
   onPoint,
@@ -35,17 +36,15 @@ export function NardBoard({
 }: {
   s: NardState;
   steps: Step[];
+  /** Where the selected checker may go, by one die or several. */
+  routes: Route[];
   selected: number | null;
   disabled: boolean;
   onPoint: (a: number) => void;
   onOff: () => void;
 }) {
   const sources = new Set(disabled ? [] : steps.map((st) => st.from));
-  const targets = new Set(
-    disabled || selected === null
-      ? []
-      : steps.filter((st) => st.from === selected).map((st) => st.to),
-  );
+  const targets = new Map(disabled ? [] : routes.map((r) => [r.to, r.steps.length]));
   const offTarget = targets.has(OFF);
   // White's tray is on the right (bottom), Black's on the left (top).
   const trayX = s.turn === 0 ? W - TRAY : 0;
@@ -122,7 +121,7 @@ export function NardBoard({
             cx={x + PW / 2}
             cy={checkerY(a, Math.min(n, SHOWN))}
             r={R * 0.5}
-            class="ntarget"
+            class={`ntarget${(targets.get(a) ?? 1) > 1 ? ' sum' : ''}`}
           />
         )}
       </g>,
