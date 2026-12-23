@@ -27,7 +27,7 @@ export const ru: Record<Msg, string> = {
   // Home
   Language: 'Язык',
   Style: 'Стиль',
-  Modern: 'Современный',
+  Modern: 'Модерн',
   Classic: 'Классика',
   Cyberpunk: 'Киберпанк',
   'Classic games that run entirely in your browser. Play the computer or a friend on the same screen, or run a poker night with real cards. No sign-up, no server.':
@@ -39,7 +39,7 @@ export const ru: Record<Msg, string> = {
   'Two players': 'Два игрока',
   Difficulty: 'Сложность',
   'Play as': 'Играть за',
-  '{side} (moves first)': '{side} (1-й ход)',
+  '{side} (first)': '{side} (1-й)',
   Random: 'Случайно',
   'New game': 'Новая игра',
   Continue: 'Продолжить',
@@ -259,7 +259,7 @@ export const ru: Record<Msg, string> = {
     'Смотреть может только {name}. Нажмите в любом месте, чтобы скрыть.',
   Hide: 'Скрыть',
   'Stack {n}': 'Стек {n}',
-  '{n} to call': 'уравнять: {n}',
+  '· {n} to call': '· уравнять: {n}',
   'Double-tap: my cards': 'Два нажатия: мои карты',
   Fold: 'Пас',
   Check: 'Чек',

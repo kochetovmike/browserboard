@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { T } from './Fixed';
 import { t } from './i18n';
 import { detectPlatform, INSTALL_HINT } from './installHint';
 import { installed, installPrompt, promptInstall } from './pwa';
@@ -41,7 +42,7 @@ export function InstallNote() {
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M8 2.5v7.5M5 7l3 3 3-3M3 12.5h10" />
         </svg>
-        {t('Install as app')}
+        {T('Install as app')}
       </summary>
       <div class="install-pop">
         <p>

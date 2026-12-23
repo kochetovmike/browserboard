@@ -67,18 +67,23 @@ const PARAMS: Record<string, { pattern: string; translate?: boolean }> = {
   ranks2: { pattern: RANKS, translate: true },
 };
 
-type Params = Record<string, string | number>;
+export type Params = Record<string, string | number>;
 
-function fill(template: string, params: Params): string {
+function fill(l: Lang, template: string, params: Params): string {
   return template.replace(/\{(?:(\w+):)?(\w+)\}/g, (_, form: string | undefined, name: string) => {
     const v = String(params[name]);
     if (form) return ruForms[`${form}:${v}`] ?? v;
-    return PARAMS[name]?.translate ? tx(v) : v;
+    return PARAMS[name]?.translate ? txIn(l, v) : v;
   });
 }
 
 export function t(msg: Msg, params: Params = {}): string {
-  return fill(lang.value === 'en' ? msg : DICT[lang.value][msg], params);
+  return tIn(lang.value, msg, params);
+}
+
+/** `t` for a given language instead of the current one. */
+export function tIn(l: Lang, msg: Msg, params: Params = {}): string {
+  return fill(l, l === 'en' ? msg : DICT[l][msg], params);
 }
 
 const MESSAGES = Object.keys(de) as Msg[];
@@ -112,9 +117,14 @@ export function findMessage(text: string): { msg: Msg; params: Params } | null {
 
 /** Translate English text produced by an engine. Unknown text is returned unchanged. */
 export function tx(text: string): string {
-  if (lang.value === 'en') return text;
+  return txIn(lang.value, text);
+}
+
+/** `tx` for a given language instead of the current one. */
+export function txIn(l: Lang, text: string): string {
+  if (l === 'en') return text;
   const found = findMessage(text);
-  return found ? t(found.msg, found.params) : text;
+  return found ? tIn(l, found.msg, found.params) : text;
 }
 
 /** A piece name of one game ("king" is not the same word in chess and checkers). */

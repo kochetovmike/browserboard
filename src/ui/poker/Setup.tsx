@@ -13,9 +13,14 @@ import {
 } from '../../games/poker/table';
 import { loadPokerPrefs, savePokerGame, savePokerPrefs } from '../../session/storage';
 import { BackButton } from '../BackButton';
+import { T } from '../Fixed';
 import { FullscreenButton } from '../FullscreenButton';
 import { t, tx } from '../i18n';
 import { navigate } from '../router';
+
+const DEAL_ON =
+  'On: no deck needed. Cards come from a shuffled 6-deck shoe. Each player double-taps to peek at their own hand; the board is shown to everyone.';
+const DEAL_OFF = 'Off: you deal with a real deck and the app only keeps the chips.';
 
 const placeholder = (i: number) => t('Player {n}', { n: i + 1 });
 
@@ -82,7 +87,7 @@ export function PokerSetup() {
     <main class="home poker-setup">
       <header class="play-header">
         <BackButton />
-        <h1>{t("Texas Hold'em: new game")}</h1>
+        <h1>{T("Texas Hold'em: new game")}</h1>
         <span class="spacer" />
         <FullscreenButton />
       </header>
@@ -90,7 +95,7 @@ export function PokerSetup() {
       <form class="card" onSubmit={start}>
         <fieldset class="players">
           <legend>
-            {t('Players ({n} of {max}), in seating order clockwise', {
+            {T('Players ({n} of {max}), in seating order clockwise', {
               n: rows.length,
               max: MAX_PLAYERS,
             })}
@@ -111,7 +116,7 @@ export function PokerSetup() {
                 ) : (
                   <span class="ai-fields">
                     <span class="ai-tag" title={t('Computer player')}>
-                      {t('AI')}
+                      {T('AI')}
                     </span>
                     <select
                       value={row.name}
@@ -133,7 +138,7 @@ export function PokerSetup() {
                     >
                       {AI_LEVELS.map((l) => (
                         <option key={l} value={l}>
-                          {t('Lv {n}', { n: l })}
+                          {T('Lv {n}', { n: l })}
                         </option>
                       ))}
                     </select>
@@ -165,7 +170,7 @@ export function PokerSetup() {
               disabled={rows.length >= MAX_PLAYERS}
               onClick={() => setRows([...rows, { name: '', ai: null }])}
             >
-              {t('+ Add player')}
+              {T('+ Add player')}
             </button>
             <button
               type="button"
@@ -178,17 +183,17 @@ export function PokerSetup() {
               }
               onClick={addAi}
             >
-              {t('+ Add AI player')}
+              {T('+ Add AI player')}
             </button>
           </div>
-          {!dealCards && (
-            <p class="muted small">{t('Computer players need "Show cards" below.')}</p>
-          )}
+          <p class={`muted small${dealCards ? ' unseen' : ''}`}>
+            {T('Computer players need "Show cards" below.')}
+          </p>
         </fieldset>
 
         <div class="row">
           <label for="poker-chips">
-            {t('Starting chips')}
+            {T('Starting chips')}
             <select
               id="poker-chips"
               value={startingChips}
@@ -206,7 +211,7 @@ export function PokerSetup() {
             </select>
           </label>
           <label for="poker-bb">
-            {t('Big blind (small blind)')}
+            {T('Big blind (small blind)')}
             <select
               id="poker-bb"
               value={bigBlind}
@@ -229,13 +234,9 @@ export function PokerSetup() {
           />
           <span class="switch" aria-hidden="true" />
           <span class="deal-text">
-            <strong>{t('Show cards: deal the cards in the app')}</strong>
+            <strong>{T('Show cards: deal the cards in the app')}</strong>
             <span class="small">
-              {dealCards
-                ? t(
-                    'On: no deck needed. Cards come from a shuffled 6-deck shoe. Each player double-taps to peek at their own hand; the board is shown to everyone.',
-                  )
-                : t('Off: you deal with a real deck and the app only keeps the chips.')}
+              {T(dealCards ? DEAL_ON : DEAL_OFF, undefined, [[DEAL_ON], [DEAL_OFF]])}
             </span>
           </span>
         </label>
@@ -246,21 +247,21 @@ export function PokerSetup() {
             checked={rotateButton}
             onChange={(e) => setRotate(e.currentTarget.checked)}
           />
-          {t('Pass the dealer button clockwise after each hand')}
+          {T('Pass the dealer button clockwise after each hand')}
         </label>
 
         <p class="muted small">
-          {t(
+          {T(
             'Player 1 deals the first hand. The next two players post the small and big blind (heads-up, the dealer posts the small blind).',
           )}
         </p>
 
-        {error && <p class="error">{tx(error)}</p>}
         <div class="card-actions">
           <button type="submit" class="primary" disabled={error !== null}>
-            {t('Start game')}
+            {T('Start game')}
           </button>
         </div>
+        <p class="error error-slot">{error && tx(error)}</p>
       </form>
     </main>
   );

@@ -16,8 +16,6 @@
   --coord-on-dark: #ecd9b9;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);
   --radius: 12px;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-body);
   --nard-frame: #5a3b24;
   --nard-field: #e9d6b0;
   --nard-num: #e9d6b0;
@@ -86,8 +84,6 @@
   --hl-target: rgba(60, 20, 20, 0.4);
   --shadow: 0 1px 0 rgba(60, 40, 20, 0.08), 0 6px 18px rgba(60, 40, 20, 0.14);
   --radius: 6px;
-  --font-body: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
-  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --nard-frame: #3b2414;
   --nard-field: #f3e8cc;
   --nard-num: #f3e8cc;
@@ -128,8 +124,6 @@
   --coord-on-dark: #ff6be4;
   --shadow: 0 0 0 1px rgba(0, 229, 255, 0.14), 0 0 26px rgba(255, 43, 214, 0.14);
   --radius: 4px;
-  --font-body: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
-  --font-display: Bahnschrift, "DIN Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
   --nard-frame: #0b0820;
   --nard-field: #130e2e;
   --nard-num: #7ff6ff;
@@ -162,8 +156,68 @@
   color-scheme: dark;
 }
 
+/* Everything about a style that changes the size of text lives here, because `Fixed.tsx`
+   measures each text in all styles through the `.as-<style>` classes. */
+:root,
+.as-modern {
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --heading-case: none;
+  --heading-spacing: normal;
+}
+:root[data-style="classic"],
+.as-classic {
+  --font-body: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --heading-case: none;
+  --heading-spacing: normal;
+}
+:root[data-style="cyberpunk"],
+.as-cyberpunk {
+  --font-body: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --font-display: Bahnschrift, "DIN Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --heading-case: uppercase;
+  --heading-spacing: 0.06em;
+}
+
 * {
   box-sizing: border-box;
+}
+
+/* A text and its invisible copies share one grid cell, which is as large as the largest. */
+.fix {
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: top;
+}
+.fix > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.fix-copy {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-body);
+}
+h1 .fix-copy,
+h2 .fix-copy {
+  font-family: var(--font-display);
+  text-transform: var(--heading-case);
+  letter-spacing: var(--heading-spacing);
+}
+.segmented .fix-copy {
+  font-weight: 600; /* the picked option is bold */
+}
+/* A row of fixed texts: a gap in rem, since a space is as wide as the font makes it. */
+.spaced {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.3rem;
+}
+.unseen {
+  visibility: hidden;
 }
 
 html,
@@ -179,6 +233,8 @@ h2 {
   font-family: var(--font-display);
   margin: 0;
   line-height: 1.2;
+  text-transform: var(--heading-case);
+  letter-spacing: var(--heading-spacing);
 }
 
 .muted {
@@ -223,6 +279,7 @@ button.ghost {
 select {
   display: block;
   width: 100%;
+  height: 40px; /* not left to the font */
   margin-top: 4px;
   padding: 7px 8px;
   border: 1px solid var(--border);
@@ -285,6 +342,7 @@ select {
   border: 0;
   padding: 0;
   margin: 0;
+  min-width: 0;
   display: flex;
   gap: 0;
 }
@@ -294,26 +352,29 @@ select {
   margin-bottom: 4px;
 }
 .segmented label {
-  flex: 1;
+  display: grid; /* options are as tall as the tallest one */
+  flex: 1 1 0;
+  min-width: 0;
 }
 .segmented input {
   position: absolute;
   opacity: 0;
 }
-.segmented span {
-  display: block;
+.segmented label > span {
+  display: grid;
+  place-items: center;
   text-align: center;
-  padding: 8px;
+  padding: 8px 4px;
   border: 1px solid var(--border);
   cursor: pointer;
 }
-.segmented label:first-of-type span {
+.segmented label:first-of-type > span {
   border-radius: 8px 0 0 8px;
 }
-.segmented label:last-of-type span {
+.segmented label:last-of-type > span {
   border-radius: 0 8px 8px 0;
 }
-.segmented label:not(:first-of-type) span {
+.segmented label:not(:first-of-type) > span {
   border-left: 0;
 }
 .segmented input:checked + span {
@@ -330,6 +391,12 @@ select {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+.setup-row select {
+  font-size: 0.85rem;
+}
+.setup-row.off {
+  opacity: 0.45;
 }
 .setup-row {
   grid-template-columns: 2fr 3fr;
@@ -411,6 +478,7 @@ select {
   color: var(--muted);
   font-size: 0.85rem;
   margin-left: auto;
+  text-align: right;
 }
 .swatch {
   width: 14px;
@@ -590,6 +658,9 @@ select {
   font-weight: 600;
   font-size: 1.05rem;
 }
+.panel .status {
+  min-height: 3em; /* two lines */
+}
 .status.win,
 .status.draw {
   color: var(--accent);
@@ -598,6 +669,9 @@ select {
   margin: 0;
   color: #c33;
   font-size: 0.9rem;
+}
+.error-slot {
+  min-height: 3em;
 }
 .actions {
   display: flex;
@@ -647,6 +721,7 @@ select {
 input[type="text"],
 input[type="number"] {
   font: inherit;
+  height: 40px;
   color: inherit;
   padding: 7px 8px;
   border: 1px solid var(--border);
@@ -702,12 +777,14 @@ input[type="number"] {
   min-width: 0;
 }
 .ai-fields select {
+  margin-top: 0;
   flex: 1 1 0;
   width: auto;
   min-width: 0;
 }
 .ai-fields select.ai-level {
   flex: none;
+  width: 5.4rem;
 }
 .ai-tag {
   flex: none;
@@ -808,6 +885,9 @@ input[type="number"] {
   border: 2px solid #1c1a18;
   font-family: var(--font-body);
 }
+.pbadges .badge {
+  width: 1.9rem;
+}
 .badge.blind {
   background: var(--accent);
   color: var(--accent-text);
@@ -844,8 +924,18 @@ input[type="number"] {
 }
 /* A phone on its side: the title would push the buttons onto a second line. */
 @media (max-height: 500px) {
+  .poker-bar {
+    flex-wrap: nowrap;
+  }
   .poker-bar h1 {
     display: none;
+  }
+  .poker-bar button:not(.back) {
+    padding: 6px;
+    font-size: 0.8rem;
+  }
+  .poker-bar .poker-meta {
+    font-size: 0.75rem;
   }
 }
 .poker-meta {
@@ -860,7 +950,8 @@ input[type="number"] {
   padding: clamp(8px, 2vmin, 24px);
 }
 .ptable {
-  --rx: 44%;
+  /* Side seats stay on screen: half a seat's width from the edge at least. */
+  --rx: min(44%, 50% - clamp(59px, 11vmin, 125px));
   --ry: 41%;
   position: relative;
   width: 100%;
@@ -983,6 +1074,7 @@ input[type="number"] {
   color: var(--accent-text);
 }
 .pseat-body {
+  flex: 1;
   min-width: 0;
   line-height: 1.15;
 }
@@ -1002,6 +1094,12 @@ input[type="number"] {
   font-size: clamp(0.7rem, 1.5vmin, 0.95rem);
   color: var(--muted);
   min-height: 1.2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pseat-status.made {
+  white-space: normal; /* a hand's full name matters more than the seat's height */
 }
 .pbadges {
   position: absolute;
@@ -1166,6 +1264,8 @@ button.phole:focus-visible {
 }
 
 .poker-dock {
+  position: relative;
+  display: grid;
   background: rgba(6, 9, 8, 0.92);
   border-top: 1px solid var(--border);
   padding: clamp(10px, 1.8vmin, 20px) clamp(12px, 3vw, 32px);
@@ -1181,6 +1281,14 @@ button.phole:focus-visible {
   max-width: 1400px;
   margin: 0 auto;
 }
+.poker-dock > * {
+  grid-area: 1 / 1;
+  width: 100%;
+  align-self: start;
+}
+.dock-sizer {
+  visibility: hidden;
+}
 .dock-who {
   min-width: 130px;
 }
@@ -1191,6 +1299,18 @@ button.phole:focus-visible {
 }
 .dock-title.win {
   color: var(--gold);
+}
+/* A long name is cut instead of pushing the buttons aside. */
+.dock-who .dock-title {
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The button stays put when the text beside it needs a second line. */
+.dock-row {
+  align-items: flex-start;
 }
 .dock-row .dock-title {
   flex: 1;
@@ -1278,7 +1398,64 @@ button.phole:focus-visible {
     padding: 0.35em 0.7em;
   }
 }
+/* A phone on its side: a two-row dock, so that the table keeps most of the height. */
+@media (max-height: 500px) {
+  .poker-dock {
+    padding-block: 8px;
+  }
+  .dock-action {
+    gap: 8px 16px;
+  }
+  .dock-action .dock-who {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .dock-action .dock-who > p {
+    grid-column: 1;
+  }
+  .dock-action .dock-title {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .dock-action .dock-sub {
+    font-size: 0.75rem;
+  }
+  .peek-btn {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0;
+    padding: 6px 8px;
+    font-size: 0.75rem;
+  }
+  .poker-full .dock-action button.big {
+    min-width: 0;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+  }
+  .dock-raise,
+  .quick {
+    gap: 6px;
+  }
+  .dock-raise {
+    flex-wrap: nowrap;
+  }
+  .quick button {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+  .raise-row input[type="range"] {
+    width: clamp(60px, 12vw, 200px);
+  }
+  .raise-row input[type="number"] {
+    width: 5em;
+    font-size: 0.9rem;
+    height: 36px;
+  }
+}
 .poker-dock .error {
+  position: absolute;
+  bottom: 100%;
   color: #ff8a80;
   text-align: center;
   margin-top: 8px;
@@ -1370,6 +1547,22 @@ button.phole:focus-visible {
 }
 .nard .play-header {
   flex-wrap: wrap;
+}
+.nard .status {
+  min-height: 4.5em; /* three lines */
+}
+.nard-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.nard-actions .primary {
+  grid-column: 1 / -1;
+}
+.nard-actions button {
+  padding-inline: 4px;
+}
+.pips-short {
+  display: none;
 }
 .nard-col {
   max-width: 100%;
@@ -1499,6 +1692,9 @@ button.phole:focus-visible {
   .nard-col {
     display: contents;
   }
+  .nard .score-side {
+    display: none; /* no room in the column */
+  }
   .nard > .play-header,
   .nard .player,
   .nard .panel {
@@ -1523,7 +1719,7 @@ button.phole:focus-visible {
 /* A phone on its side: only what is needed to play. */
 @media (orientation: landscape) and (min-width: 480px) and (max-height: 560px) {
   .nard .play-header h1,
-  .nard .score-side,
+  .pips-long,
   .nard .poker-log,
   .nard-help {
     display: none;
@@ -1543,8 +1739,11 @@ button.phole:focus-visible {
     padding: 2px 8px;
     font-size: 0.85rem;
   }
+  .pips-short {
+    display: inline;
+  }
   .nard .player-side {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
   .nard .panel {
     gap: 6px;
@@ -1554,6 +1753,7 @@ button.phole:focus-visible {
     margin: 0;
     font-size: 0.85rem;
     line-height: 1.25;
+    min-height: 3.75em;
   }
   .nard .dice-row {
     min-height: 40px;
@@ -1566,8 +1766,8 @@ button.phole:focus-visible {
     gap: 6px;
   }
   .nard .actions button {
-    padding: 6px 10px;
-    font-size: 0.85rem;
+    padding: 6px 2px;
+    font-size: 0.75rem;
   }
 }
 
@@ -1655,12 +1855,6 @@ button.phole:focus-visible {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-:root[data-style="cyberpunk"] h1,
-:root[data-style="cyberpunk"] h2 {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 /* Arrow back to the home page, top left on every game page. */

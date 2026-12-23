@@ -8,6 +8,7 @@ import {
   type SetupPrefs,
   savePrefs,
 } from '../session/storage';
+import { T, TX } from './Fixed';
 import { InstallNote } from './InstallNote';
 import { LANGS, lang, setLang, t, tx } from './i18n';
 import { NardCard } from './nard/NardCard';
@@ -64,13 +65,13 @@ function GameCard({ def }: { def: GameDefinition }) {
       <div class="card-head">
         <div class="card-icon">{ICONS[def.id]?.()}</div>
         <div>
-          <h2>{tx(def.name)}</h2>
-          <p class="muted">{tx(def.tagline)}</p>
+          <h2>{TX(def.name)}</h2>
+          <p class="muted">{TX(def.tagline)}</p>
         </div>
       </div>
 
       <fieldset class="segmented">
-        <legend>{t('Opponent')}</legend>
+        <legend>{T('Opponent')}</legend>
         {(['ai', 'hotseat'] as Mode[]).map((m) => (
           <label key={m}>
             <input
@@ -79,52 +80,53 @@ function GameCard({ def }: { def: GameDefinition }) {
               checked={prefs.mode === m}
               onChange={() => update({ mode: m })}
             />
-            <span>{m === 'ai' ? t('Computer') : t('Two players')}</span>
+            <span>{m === 'ai' ? T('Computer') : T('Two players')}</span>
           </label>
         ))}
       </fieldset>
 
-      {prefs.mode === 'ai' && (
-        <div class="row setup-row">
-          <label for={id('level')}>
-            {t('Difficulty')}
-            <select
-              id={id('level')}
-              value={prefs.level}
-              onChange={(e) => update({ level: Number(e.currentTarget.value) })}
-            >
-              {def.aiLevels.map((l) => (
-                <option key={l.level} value={l.level}>
-                  {tx(l.name)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label for={id('side')}>
-            {t('Play as')}
-            <select
-              id={id('side')}
-              value={String(prefs.side)}
-              onChange={(e) => {
-                const v = e.currentTarget.value;
-                update({ side: v === 'random' ? 'random' : (Number(v) as Side) });
-              }}
-            >
-              <option value="0">{t('{side} (moves first)', { side: def.sideNames[0] })}</option>
-              <option value="1">{tx(def.sideNames[1])}</option>
-              <option value="random">{t('Random')}</option>
-            </select>
-          </label>
-        </div>
-      )}
+      {/* Kept in place, but disabled, for two players: hiding it would move the buttons. */}
+      <div class={`row setup-row${prefs.mode === 'ai' ? '' : ' off'}`}>
+        <label for={id('level')}>
+          {T('Difficulty')}
+          <select
+            id={id('level')}
+            disabled={prefs.mode !== 'ai'}
+            value={prefs.level}
+            onChange={(e) => update({ level: Number(e.currentTarget.value) })}
+          >
+            {def.aiLevels.map((l) => (
+              <option key={l.level} value={l.level}>
+                {tx(l.name)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label for={id('side')}>
+          {T('Play as')}
+          <select
+            id={id('side')}
+            disabled={prefs.mode !== 'ai'}
+            value={String(prefs.side)}
+            onChange={(e) => {
+              const v = e.currentTarget.value;
+              update({ side: v === 'random' ? 'random' : (Number(v) as Side) });
+            }}
+          >
+            <option value="0">{t('{side} (first)', { side: def.sideNames[0] })}</option>
+            <option value="1">{tx(def.sideNames[1])}</option>
+            <option value="random">{t('Random')}</option>
+          </select>
+        </label>
+      </div>
 
       <div class="card-actions">
         <button type="button" class="primary" onClick={start}>
-          {t('New game')}
+          {T('New game')}
         </button>
         {canResume && (
           <button type="button" onClick={resume}>
-            {t('Continue ({n} moves)', { n: saved.moves.length })}
+            {T('Continue ({n} moves)', { n: saved.moves.length })}
           </button>
         )}
       </div>
@@ -138,7 +140,7 @@ export function Home() {
       <div class="home-top">
         <InstallNote />
         <fieldset class="segmented lang-switch">
-          <legend>{t('Language')}</legend>
+          <legend>{T('Language')}</legend>
           {LANGS.map((l) => (
             <label key={l.id} title={l.label}>
               <input
@@ -153,7 +155,7 @@ export function Home() {
           ))}
         </fieldset>
         <fieldset class="segmented style-switch">
-          <legend>{t('Style')}</legend>
+          <legend>{T('Style')}</legend>
           {STYLES.map((st) => (
             <label key={st.id}>
               <input
@@ -162,7 +164,7 @@ export function Home() {
                 checked={style.value === st.id}
                 onChange={() => setStyle(st.id)}
               />
-              <span>{t(st.name)}</span>
+              <span>{T(st.name)}</span>
             </label>
           ))}
         </fieldset>
@@ -170,7 +172,7 @@ export function Home() {
       <header class="hero">
         <h1>browserboard</h1>
         <p class="muted">
-          {t(
+          {T(
             'Classic games that run entirely in your browser. Play the computer or a friend on the same screen, or run a poker night with real cards. No sign-up, no server.',
           )}
         </p>
@@ -183,11 +185,11 @@ export function Home() {
         <PokerCard />
       </div>
       <footer class="foot muted">
-        <p>{t('Your games are saved in this browser only.')}</p>
-        <p>
-          {t('MIT license')} · © 2026{' '}
+        <p>{T('Your games are saved in this browser only.')}</p>
+        <p class="spaced">
+          {T('MIT license')} {TX('· © 2026')}{' '}
           <a href="https://kochetovmike.github.io/" target="_blank" rel="noopener">
-            Michael Kochetov
+            {TX('Michael Kochetov')}
           </a>
         </p>
       </footer>

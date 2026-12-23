@@ -8,16 +8,19 @@ import {
   boardCards,
   handOf,
   isContested,
+  type LegalActions,
   legalActions,
   nextHand,
   potTotal,
   suggestWinners,
   type TableState,
+  totalChips,
 } from '../../games/poker/table';
 import { type SavedState, savePokerGame } from '../../session/storage';
 import { BackButton } from '../BackButton';
+import { slot, T, TX } from '../Fixed';
 import { FullscreenButton } from '../FullscreenButton';
-import { t, tx } from '../i18n';
+import { type Msg, t, tx } from '../i18n';
 import { navigate } from '../router';
 import { PlayingCard } from './PlayingCard';
 
@@ -29,6 +32,27 @@ const STREET_HINT = {
   turn: 'Burn one, deal the turn',
   river: 'Burn one, deal the river',
 } as const;
+
+/** Every hint a mode can show: the hint's place is kept so the pot and board never move. */
+const CARD_HINTS: [Msg][] = [
+  ['Double-tap your cards to look at them'],
+  ['Best hand pre-selected below'],
+];
+const DECK_HINTS: [Msg][] = [
+  ...Object.values(STREET_HINT).map((h): [Msg] => [h]),
+  ['Reveal the hands'],
+  ['Collect the cards'],
+];
+
+const STREET_TITLES: [Msg][] = [
+  ['Preflop'],
+  ['Flop'],
+  ['Turn'],
+  ['River'],
+  ['Showdown'],
+  ['Hand over'],
+  ['Game over'],
+];
 
 const DOUBLE_TAP_MS = 450;
 /** Pause before a computer acts, so people can follow the table. */
@@ -106,6 +130,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
     return () => clearTimeout(id);
   });
 
+  const la = legalActions(s);
   const { bigBlind } = s.config;
   const n = s.seats.length;
   const pot = potTotal(s);
@@ -146,14 +171,17 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
     <main class="poker-full">
       <header class="poker-bar">
         <BackButton />
-        <h1>{t("Texas Hold'em")}</h1>
-        <span class="poker-meta">
-          {t('Hand {n}', { n: s.hand })} · {t('Blinds {a}/{b}', { a: bigBlind / 2, b: bigBlind })}
-          {cards && ` · ${t('Shoe {n}', { n: cards.shoe.length })}`}
+        <h1>{T("Texas Hold'em")}</h1>
+        <span class="poker-meta spaced">
+          {T('Hand {n}', { n: s.hand })}
+          {TX('·')}
+          {T('Blinds {a}/{b}', { a: bigBlind / 2, b: bigBlind })}
+          {cards && TX('·')}
+          {cards && T('Shoe {n}', { n: cards.shoe.length }, [['Shoe {n}', { n: 312 }]])}
         </span>
         <span class="spacer" />
         <button type="button" class="ghost" onClick={undo} disabled={!canUndo}>
-          {t('Undo')}
+          {T('Undo')}
         </button>
         <button
           type="button"
@@ -161,10 +189,10 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
           aria-expanded={showLog}
           onClick={() => setShowLog(!showLog)}
         >
-          {t('History')}
+          {T('History')}
         </button>
         <button type="button" class="ghost" onClick={() => navigate('#/poker?new=1')}>
-          {t('New game')}
+          {T('New game')}
         </button>
         <FullscreenButton />
       </header>
@@ -173,7 +201,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
         <div class="ptable" style={{ '--center-dy': PORTRAIT_CENTER_DY[n] ?? 0 }}>
           <div class="ptable-felt" />
           <div class="ptable-center">
-            <div class="pstreet">{street}</div>
+            <div class="pstreet">{slot(street, STREET_TITLES)}</div>
             <div
               class="community"
               role="img"
@@ -189,11 +217,11 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
             </div>
             <div class="ppot">
               <span class="chip-icon" aria-hidden="true" />
-              <span>
-                {t('Pot')} <strong>{pot}</strong>
+              <span class="spaced">
+                {T('Pot')} <strong>{TX(String(pot))}</strong>
               </span>
             </div>
-            {hint && <div class="phint">{hint}</div>}
+            <div class="phint">{slot(hint, cards ? CARD_HINTS : DECK_HINTS)}</div>
           </div>
 
           {s.seats.map((p, i) => {
@@ -240,13 +268,15 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
                     <div class="pseat-name">
                       {level !== null && (
                         <span class="ai-tag" title={t('Computer, level {n}', { n: level })}>
-                          {t('AI')} {level}
+                          {T('AI')} {level}
                         </span>
                       )}{' '}
                       {p.name}
                     </div>
                     <div class="pseat-chips">{p.chips}</div>
-                    <div class="pseat-status">{made ? tx(made.name) : status}</div>
+                    <div class={`pseat-status${made ? ' made' : ''}`}>
+                      {made ? tx(made.name) : status}
+                    </div>
                   </div>
                   {holding &&
                     (faceUp ? (
@@ -294,7 +324,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
                 {p.bet > 0 && (
                   <div class="pbet" style={seatPos(i, n, 0.62)}>
                     <span class="chip-icon" aria-hidden="true" />
-                    {p.bet}
+                    {TX(String(p.bet))}
                   </div>
                 )}
               </div>
@@ -304,6 +334,11 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
       </section>
 
       <footer class="poker-dock">
+        {/* Invisible: keeps the dock as tall as the full betting panel in every phase, so the
+            table above it never changes size. */}
+        <div class="dock-sizer" aria-hidden="true" inert>
+          <ActionPanel s={s} la={fullPanel(s)} onAct={() => {}} onTapCards={cards && (() => {})} />
+        </div>
         {aiTurn(s) && (
           <div class="dock-row">
             <p class="dock-title" role="status" aria-live="polite">
@@ -311,10 +346,11 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
             </p>
           </div>
         )}
-        {s.phase === 'betting' && !aiTurn(s) && (
+        {la && !aiTurn(s) && (
           <ActionPanel
             key={panelKey}
             s={s}
+            la={la}
             onAct={(a) => commit((g) => act(g, a))}
             onTapCards={cards ? tapCards : undefined}
           />
@@ -331,7 +367,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
                 .join(' · ') || t('Hand {n} is over', { n: s.hand })}
             </p>
             <button type="button" class="primary big" onClick={() => commit(nextHand)}>
-              {t('Next hand')}
+              {T('Next hand')}
             </button>
           </div>
         )}
@@ -341,7 +377,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
               🏆 {t('{name} wins the game!', { name: s.seats.find((p) => !p.out)?.name ?? '' })}
             </p>
             <button type="button" class="primary big" onClick={() => navigate('#/poker?new=1')}>
-              {t('New game')}
+              {T('New game')}
             </button>
           </div>
         )}
@@ -357,7 +393,7 @@ export function PokerTable({ initial }: { initial: SavedState<TableState> }) {
           <div class="drawer-head">
             <h2>{t('Hand {n}', { n: s.hand })}</h2>
             <button type="button" class="ghost" onClick={() => setShowLog(false)}>
-              {t('Close')}
+              {T('Close')}
             </button>
           </div>
           <ol class="poker-log">
@@ -403,24 +439,32 @@ function Peek({ s, seat, onClose }: { s: TableState; seat: number; onClose: () =
           {t('Only {name} should be looking. Tap anywhere to hide.', { name: s.seats[seat].name })}
         </p>
         <button type="button" class="big primary" ref={hide} onClick={onClose}>
-          {t('Hide')}
+          {T('Hide')}
         </button>
       </div>
     </div>
   );
 }
 
+/** The largest betting panel this table can need: every button, with the longest numbers. */
+function fullPanel(s: TableState): LegalActions {
+  const n = totalChips(s);
+  return { seat: 0, toCall: n, canCheck: false, canRaise: true, minTo: n, maxTo: n };
+}
+
 function ActionPanel({
   s,
+  la,
   onAct,
   onTapCards,
 }: {
   s: TableState;
+  la: LegalActions;
   onAct: (a: Action) => void;
   onTapCards?: (seat: number) => void;
 }) {
-  // biome-ignore lint/style/noNonNullAssertion: rendered only while betting
-  const la = legalActions(s)!;
+  /** Numbers change while people play: labels keep room for the largest. */
+  const max = { n: totalChips(s) };
   const p = s.seats[la.seat];
   const [to, setTo] = useState(la.minTo);
   const clamp = (v: number) => Math.max(la.minTo, Math.min(la.maxTo, Math.round(v)));
@@ -434,9 +478,11 @@ function ActionPanel({
         <p class="dock-title" role="status" aria-live="polite">
           {p.name}
         </p>
-        <p class="dock-sub">
-          {t('Stack {n}', { n: p.chips })}
-          {la.toCall > 0 ? ` · ${t('{n} to call', { n: la.toCall })}` : ''}
+        <p class="dock-sub spaced">
+          {T('Stack {n}', { n: p.chips }, [['Stack {n}', max]])}{' '}
+          {slot(la.toCall > 0 ? t('· {n} to call', { n: la.toCall }) : '', [
+            ['· {n} to call', max],
+          ])}
         </p>
         {onTapCards && (
           <button type="button" class="peek-btn" onClick={() => onTapCards(la.seat)}>
@@ -444,42 +490,45 @@ function ActionPanel({
               <PlayingCard class="mini" />
               <PlayingCard class="mini" />
             </span>
-            {t('Double-tap: my cards')}
+            {T('Double-tap: my cards')}
           </button>
         )}
       </div>
 
       <div class="dock-main">
         <button type="button" class="big fold" onClick={() => onAct({ type: 'fold' })}>
-          {t('Fold')}
+          {T('Fold')}
         </button>
-        {la.canCheck ? (
-          <button type="button" class="big primary" onClick={() => onAct({ type: 'check' })}>
-            {t('Check')}
-          </button>
-        ) : (
-          <button type="button" class="big primary" onClick={() => onAct({ type: 'call' })}>
-            {la.toCall === p.chips
-              ? t('All-in {n}', { n: la.toCall })
-              : t('Call {n}', { n: la.toCall })}
-          </button>
-        )}
+        <button
+          type="button"
+          class="big primary"
+          onClick={() => onAct({ type: la.canCheck ? 'check' : 'call' })}
+        >
+          {slot(
+            la.canCheck
+              ? t('Check')
+              : la.toCall === p.chips
+                ? t('All-in {n}', { n: la.toCall })
+                : t('Call {n}', { n: la.toCall }),
+            [['Check'], ['Call {n}', max], ['All-in {n}', max]],
+          )}
+        </button>
       </div>
 
       {la.canRaise && (
         <div class="dock-raise">
           <div class="quick">
             <button type="button" onClick={() => setTo(la.minTo)}>
-              {t('Min')}
+              {T('Min')}
             </button>
             <button type="button" onClick={() => setTo(potRaise(0.5))}>
-              {t('½ pot')}
+              {T('½ pot')}
             </button>
             <button type="button" onClick={() => setTo(potRaise(1))}>
-              {t('Pot')}
+              {T('Pot')}
             </button>
             <button type="button" onClick={() => setTo(la.maxTo)}>
-              {t('All-in')}
+              {T('All-in')}
             </button>
           </div>
           <div class="raise-row">
@@ -507,11 +556,18 @@ function ActionPanel({
             disabled={!valid}
             onClick={() => onAct({ type: 'raise', to })}
           >
-            {to === la.maxTo
-              ? t('All-in {n}', { n: to })
-              : opening
-                ? t('Bet {n}', { n: to })
-                : t('Raise to {n}', { n: to })}
+            {slot(
+              to === la.maxTo
+                ? t('All-in {n}', { n: to })
+                : opening
+                  ? t('Bet {n}', { n: to })
+                  : t('Raise to {n}', { n: to }),
+              [
+                ['Bet {n}', max],
+                ['Raise to {n}', max],
+                ['All-in {n}', max],
+              ],
+            )}
           </button>
         </div>
       )}
@@ -546,7 +602,7 @@ function ShowdownPanel({ s, onAward }: { s: TableState; onAward: (w: number[][])
     <div class="dock-showdown">
       <div class="dock-who">
         <p class="dock-title" role="status">
-          {t('Who won?')}
+          {T('Who won?')}
         </p>
         <p class="dock-sub">
           {suggested

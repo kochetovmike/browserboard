@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { rollTwo } from '../../games/nard/dice';
 import {
+  CHECKERS,
   endTurn,
   legalRoutes,
   legalSteps,
@@ -16,13 +17,21 @@ import {
 } from '../../games/nard/nard';
 import { loadNardGame, type SavedState, saveNardGame } from '../../session/storage';
 import { BackButton } from '../BackButton';
+import { T, TX } from '../Fixed';
 import { FullscreenButton } from '../FullscreenButton';
-import { t, tx } from '../i18n';
+import { type Msg, t, tx } from '../i18n';
 import { navigate, replaceHash } from '../router';
 import { Die } from './Dice';
 import { NardBoard } from './NardBoard';
 
 const ROLL_MS = 650;
+const MAIN_LABELS: [Msg][] = [
+  ['Throw for first move'],
+  ['Roll dice'],
+  ['Pass'],
+  ['Done'],
+  ['Play again'],
+];
 
 export function loadNard(): SavedState<NardState> | null {
   const g = loadNardGame<NardState>();
@@ -116,8 +125,10 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
   else status = t('{side} cannot move, press Pass', { side });
 
   const dice = () => {
+    // An empty row keeps its height, so the buttons below never move.
+    const empty = <div class="dice-row" />;
     if (s.phase === 'opening' || (s.phase === 'roll' && s.dice === null)) {
-      if (!s.opening) return null;
+      if (!s.opening) return empty;
       return (
         <div class="dice-row">
           <Die
@@ -135,7 +146,7 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
         </div>
       );
     }
-    if (!s.dice) return null;
+    if (!s.dice) return empty;
     const [a, b] = s.dice;
     const tone = s.turn === 0 ? 'light' : 'dark';
     const live = s.phase === 'move';
@@ -154,15 +165,49 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
     );
   };
 
+  /** The one main button of each phase; it stays in one place and changes its label. */
+  const mainButton = (): { label: Msg; run: () => void; disabled?: boolean } => {
+    switch (s.phase) {
+      case 'opening':
+        return { label: 'Throw for first move', run: () => throwDice(true) };
+      case 'roll':
+        return { label: 'Roll dice', run: () => throwDice(false) };
+      case 'move':
+        return {
+          label: s.needed === 0 && game.history.length === 0 && !rolling ? 'Pass' : 'Done',
+          run: () => attempt(() => commit(endTurn(s), false)),
+          disabled: s.needed > 0 || rolling,
+        };
+      case 'over':
+        return {
+          label: 'Play again',
+          run: () => {
+            setGame(fresh(s.score));
+            setSelected(null);
+          },
+        };
+    }
+  };
+  const main = mainButton();
+
+  const pips = (side: 0 | 1) => (
+    <>
+      <span class="pips-long">
+        {T('{n} pips · {off} off', { n: pipCount(s, side), off: s.off[side] })}
+      </span>
+      <span class="pips-short">{TX(`${pipCount(s, side)} · ${s.off[side]}/${CHECKERS}`)}</span>
+    </>
+  );
+
   return (
     <main class="play nard">
       <header class="play-header">
         <BackButton />
-        <h1>{t('Nard')}</h1>
-        <span class="muted poker-meta">
-          <span class="score-side">{t('White')} </span>
-          {s.score[0]} : {s.score[1]}
-          <span class="score-side"> {t('Black')}</span>
+        <h1>{T('Nard')}</h1>
+        <span class="muted poker-meta spaced">
+          <span class="score-side">{T('White')}</span>
+          {TX(`${s.score[0]} : ${s.score[1]}`)}
+          <span class="score-side">{T('Black')}</span>
         </span>
         <span class="spacer" />
         <FullscreenButton landscape />
@@ -174,10 +219,8 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
             class={`player${s.turn === 1 && s.phase !== 'opening' && s.phase !== 'over' ? ' active' : ''}`}
           >
             <span class="swatch checkers-0" aria-hidden="true" />
-            <span class="player-name">{t('Black')}</span>
-            <span class="player-side">
-              {t('{n} pips · {off} off', { n: pipCount(s, 1), off: s.off[1] })}
-            </span>
+            <span class="player-name">{T('Black')}</span>
+            <span class="player-side">{pips(1)}</span>
           </div>
           <NardBoard
             s={s}
@@ -192,10 +235,8 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
             class={`player${s.turn === 0 && s.phase !== 'opening' && s.phase !== 'over' ? ' active' : ''}`}
           >
             <span class="swatch checkers-1" aria-hidden="true" />
-            <span class="player-name">{t('White')}</span>
-            <span class="player-side">
-              {t('{n} pips · {off} off', { n: pipCount(s, 0), off: s.off[0] })}
-            </span>
+            <span class="player-name">{T('White')}</span>
+            <span class="player-side">{pips(0)}</span>
           </div>
         </section>
 
@@ -204,52 +245,25 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
             {status}
           </p>
           {dice()}
-          {error && <p class="error">{tx(error)}</p>}
-          <div class="actions">
-            {s.phase === 'opening' && (
-              <button type="button" class="primary" onClick={() => throwDice(true)}>
-                {t('Throw for first move')}
-              </button>
-            )}
-            {s.phase === 'roll' && (
-              <button type="button" class="primary" onClick={() => throwDice(false)}>
-                {t('Roll dice')}
-              </button>
-            )}
-            {s.phase === 'move' && (
-              <>
-                <button type="button" onClick={undo} disabled={game.history.length === 0}>
-                  {t('Undo')}
-                </button>
-                <button
-                  type="button"
-                  class="primary"
-                  disabled={s.needed > 0 || rolling}
-                  onClick={() => attempt(() => commit(endTurn(s), false))}
-                >
-                  {s.needed === 0 && game.history.length === 0 && !rolling ? t('Pass') : t('Done')}
-                </button>
-              </>
-            )}
-            {s.phase === 'over' && (
-              <button
-                type="button"
-                class="primary"
-                onClick={() => {
-                  setGame(fresh(s.score));
-                  setSelected(null);
-                }}
-              >
-                {t('Play again')}
-              </button>
-            )}
+          <div class="actions nard-actions">
+            <button type="button" class="primary" disabled={main.disabled} onClick={main.run}>
+              {T(main.label, undefined, MAIN_LABELS)}
+            </button>
+            <button
+              type="button"
+              onClick={undo}
+              disabled={s.phase !== 'move' || game.history.length === 0}
+            >
+              {T('Undo')}
+            </button>
             <button type="button" onClick={() => navigate('#/nard?new=1')}>
-              {t('New game')}
+              {T('New game')}
             </button>
           </div>
-          <p class="muted small nard-rotate">{t('Turn your phone sideways for a bigger board.')}</p>
+          {error && <p class="error">{tx(error)}</p>}
+          <p class="muted small nard-rotate">{T('Turn your phone sideways for a bigger board.')}</p>
           <p class="muted small nard-help">
-            {t(
+            {T(
               'Click a checker, then where it should go. A ring marks a move by several dice at once. Undo works until you press Done.',
             )}
           </p>

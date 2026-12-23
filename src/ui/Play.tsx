@@ -4,6 +4,7 @@ import { GameSession } from '../session/GameSession';
 import { type GameConfig, loadSavedGame } from '../session/storage';
 import { BackButton } from './BackButton';
 import { Board } from './Board';
+import { T, TX } from './Fixed';
 import { FullscreenButton } from './FullscreenButton';
 import { t, tx } from './i18n';
 import { PIECES } from './pieces';
@@ -94,8 +95,8 @@ export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) 
   const playerTag = (side: Side) => (
     <div class={`player${toMove === side && status.kind === 'ongoing' ? ' active' : ''}`}>
       <span class={`swatch ${def.id}-${side}`} aria-hidden="true" />
-      <span class="player-name">{tx(session.players[side].label)}</span>
-      <span class="player-side">{tx(def.sideNames[side])}</span>
+      <span class="player-name">{TX(session.players[side].label)}</span>
+      <span class="player-side">{TX(def.sideNames[side])}</span>
     </div>
   );
 
@@ -103,7 +104,7 @@ export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) 
     <main class="play">
       <header class="play-header">
         <BackButton />
-        <h1>{tx(def.name)}</h1>
+        <h1>{TX(def.name)}</h1>
         <span class="spacer" />
         <FullscreenButton />
       </header>
@@ -125,18 +126,18 @@ export function Play({ def, route }: { def: GameDefinition; route: PlayRoute }) 
           <p class={`status ${status.kind}`} role="status" aria-live="polite">
             {statusText(def, status, toMove, thinking)}
           </p>
-          {error && <p class="error">{tx(error)}</p>}
           <div class="actions">
             <button type="button" onClick={() => session.undo()} disabled={!session.canUndo}>
-              {t('Undo')}
+              {T('Undo')}
             </button>
             <button type="button" onClick={() => setFlipped(!flipped)}>
-              {t('Flip board')}
+              {T('Flip board')}
             </button>
             <button type="button" class="primary" onClick={newGame}>
-              {t('New game')}
+              {T('New game')}
             </button>
           </div>
+          {error && <p class="error">{tx(error)}</p>}
           <ol class="moves" aria-label={t('Move list')}>
             {rows.map((r) => (
               <li key={r.n}>
