@@ -1,28 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { rollTwo } from '../../games/nard/dice';
 import {
-  CHECKERS,
+  configOf,
   endTurn,
   legalRoutes,
   legalSteps,
+  matchWinner,
   type NardState,
-  newGame,
   OFF,
   openingRoll,
   pipCount,
   play,
   type Route,
+  rematch,
   roll,
   SIDE_NAMES,
 } from '../../games/nard/nard';
-import { loadNardGame, type SavedState, saveNardGame } from '../../session/storage';
+import { type SavedState, saveNardGame } from '../../session/storage';
 import { BackButton } from '../BackButton';
 import { T, TX } from '../Fixed';
 import { FullscreenButton } from '../FullscreenButton';
 import { type Msg, t, tx } from '../i18n';
-import { navigate, replaceHash } from '../router';
+import { navigate } from '../router';
 import { Die } from './Dice';
 import { NardBoard } from './NardBoard';
+import { NardSetup } from './Setup';
+import { loadNard, loadPrefs } from './saved';
 
 const ROLL_MS = 650;
 const MAIN_LABELS: [Msg][] = [
@@ -33,31 +36,23 @@ const MAIN_LABELS: [Msg][] = [
   ['Play again'],
 ];
 
-export function loadNard(): SavedState<NardState> | null {
-  const g = loadNardGame<NardState>();
-  if (!Array.isArray(g?.state?.board) || g.state.board.length !== 24) return null;
-  if (!Array.isArray(g.history)) return null;
-  return g;
+/** `#/nard` continues the saved game; `#/nard?new=1` (or no save) shows the setup. */
+export function Nard({ setup }: { setup: boolean }) {
+  const saved = setup ? null : loadNard();
+  return saved ? <NardTable initial={saved} /> : <NardSetup />;
 }
 
-function fresh(score?: [number, number]): SavedState<NardState> {
-  const g = { state: newGame(score), history: [], savedAt: Date.now() };
-  saveNardGame(g);
-  return g;
-}
-
-/** `#/nard` continues the saved game (or starts one); `#/nard?new=1` starts a new one. */
-export function Nard({ fresh: startNew }: { fresh: boolean }) {
-  const [game, setGame] = useState(() => (!startNew && loadNard()) || fresh());
+function NardTable({ initial }: { initial: SavedState<NardState> }) {
+  const [game, setGame] = useState(initial);
+  const [look] = useState(loadPrefs);
   const [selected, setSelected] = useState<number | null>(null);
   const [spin, setSpin] = useState(0);
   const [rolling, setRolling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const s = game.state;
+  const config = configOf(s);
 
-  // A reload should continue this game, never start another.
-  useEffect(() => replaceHash('#/nard'), []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const steps = useMemo(() => legalSteps(s), [s]);
@@ -114,7 +109,9 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
   else if (s.phase === 'roll') status = t('{side} to roll', { side });
   else if (s.phase === 'over') {
     const winner = { side: SIDE_NAMES[s.winner ?? 0] };
-    status = s.mars ? t('{side} wins with a mars (2 points)!', winner) : t('{side} wins!', winner);
+    if (matchWinner(s) !== null) status = t('{side} wins the match!', winner);
+    else if (s.mars) status = t('{side} wins with a mars (2 points)!', winner);
+    else status = t('{side} wins!', winner);
   } else if (rolling) status = t('{side} rolls…', { side });
   else if (s.needed > 0)
     status =
@@ -182,8 +179,7 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
         return {
           label: 'Play again',
           run: () => {
-            setGame(fresh(s.score));
-            setSelected(null);
+            commit(rematch(s), false);
           },
         };
     }
@@ -195,19 +191,22 @@ export function Nard({ fresh: startNew }: { fresh: boolean }) {
       <span class="pips-long">
         {T('{n} pips · {off} off', { n: pipCount(s, side), off: s.off[side] })}
       </span>
-      <span class="pips-short">{TX(`${pipCount(s, side)} · ${s.off[side]}/${CHECKERS}`)}</span>
+      <span class="pips-short">
+        {TX(`${pipCount(s, side)} · ${s.off[side]}/${config.checkers}`)}
+      </span>
     </>
   );
 
   return (
-    <main class="play nard">
+    <main class="play nard" data-board={look.board} data-pieces={look.pieces}>
       <header class="play-header">
         <BackButton />
         <h1>{T('Nard')}</h1>
-        <span class="muted poker-meta spaced">
+        <span class={`muted poker-meta spaced${config.target > 0 ? ' match' : ''}`}>
           <span class="score-side">{T('White')}</span>
           {TX(`${s.score[0]} : ${s.score[1]}`)}
           <span class="score-side">{T('Black')}</span>
+          {config.target > 0 && T('· to {n}', { n: config.target })}
         </span>
         <span class="spacer" />
         <FullscreenButton landscape />

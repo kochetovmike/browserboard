@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { randomDie } from './dice';
 import {
+  CHECKER_OPTIONS,
   CHECKERS,
+  DEFAULT_CONFIG,
   endTurn,
   legalRoutes,
   legalSteps,
+  matchWinner,
+  type NardConfig,
   type NardState,
   newGame,
+  normalizeConfig,
   OFF,
   openingRoll,
   pipCount,
   play,
+  rematch,
   roll,
   type Step,
 } from './nard';
@@ -242,4 +248,72 @@ it('never mutates the state it is given', () => {
   play(s, { from: 0, to: 5, die: 5 });
   legalSteps(s);
   expect(JSON.stringify(s)).toBe(snap);
+});
+
+describe('options', () => {
+  const withRules = (s: NardState, over: Partial<NardConfig>): NardState => ({
+    ...s,
+    config: { ...DEFAULT_CONFIG, ...over },
+  });
+
+  it.each(CHECKER_OPTIONS)('plays a whole game with %i checkers a side', (checkers) => {
+    let seed = 40 + checkers;
+    const next = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed;
+    };
+    const die = () => 1 + (next() % 6);
+    let s = openingRoll(newGame([0, 0], { ...DEFAULT_CONFIG, checkers }), 5, 2);
+    while (s.phase !== 'over') {
+      s = roll(s, die(), die());
+      while (s.phase === 'move' && s.needed > 0) {
+        const steps = legalSteps(s);
+        s = play(s, steps[next() % steps.length]);
+      }
+      if (s.phase === 'move') s = endTurn(s);
+      expect(total(s)).toBe(2 * checkers);
+    }
+    expect(s.off[s.winner as 0 | 1]).toBe(checkers);
+  });
+
+  it('can switch off the first-roll exception', () => {
+    const s = openingRoll(newGame([0, 0], { ...DEFAULT_CONFIG, headDoubles: false }), 5, 2);
+    expect([roll(s, 6, 6).headLimit, roll(s, 6, 6).needed]).toEqual([1, 1]);
+  });
+
+  it('can allow a wall of six', () => {
+    const wall = position({ 13: 1, 14: 1, 15: 1, 16: 1, 17: 2, 0: 9, 12: -15 });
+    const reaches = (s: NardState) => legalSteps(roll(s, 1, 1)).some((st) => st.to === 18);
+    expect(reaches(wall)).toBe(false);
+    expect(reaches(withRules(wall, { block: false }))).toBe(true);
+  });
+
+  it('can count a mars as an ordinary win', () => {
+    const s = roll(withRules(position({ 23: 1, 12: -15 }, 0, [14, 0]), { mars: false }), 1, 3);
+    const end = play(s, { from: 23, to: OFF, die: 3 });
+    expect([end.mars, end.score]).toEqual([false, [1, 0]]);
+  });
+
+  it('carries the score over until the match is won', () => {
+    const before = withRules(position({ 23: 1, 12: -15 }, 0, [14, 0]), { target: 3 });
+    const win = (score: [number, number]) =>
+      play(roll({ ...before, score }, 1, 3), { from: 23, to: OFF, die: 3 });
+    const first = win([0, 1]);
+    expect(matchWinner(first)).toBeNull();
+    expect([rematch(first).score, rematch(first).config?.target]).toEqual([[2, 1], 3]);
+    const last = win([1, 2]);
+    expect(matchWinner(last)).toBe(0);
+    expect(rematch(last).score).toEqual([0, 0]);
+  });
+
+  it('reads old saves and damaged options as the default rules', () => {
+    const { config: _, ...old } = whiteToRoll();
+    expect(roll(old, 6, 6).headLimit).toBe(2);
+    expect(normalizeConfig(null)).toEqual(DEFAULT_CONFIG);
+    expect(normalizeConfig({ checkers: 99, target: 5, block: false })).toEqual({
+      ...DEFAULT_CONFIG,
+      target: 5,
+      block: false,
+    });
+  });
 });

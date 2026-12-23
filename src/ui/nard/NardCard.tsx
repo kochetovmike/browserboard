@@ -1,7 +1,7 @@
 import { T } from '../Fixed';
 import { navigate } from '../router';
 import { Die } from './Dice';
-import { loadNard } from './Nard';
+import { loadNard } from './saved';
 
 /** Home-page card. Nard has dice, so it is not a GameDefinition and not in GAMES. */
 export function NardCard() {
@@ -21,7 +21,7 @@ export function NardCard() {
       </div>
       <p class="muted small">
         {T(
-          'Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Two players on one screen.',
+          'Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Choose the number of checkers, the rules and the board.',
         )}
       </p>
       <div class="card-actions">

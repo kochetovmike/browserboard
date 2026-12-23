@@ -1,30 +1,34 @@
-import { countAt, type NardState, OFF, type Route, type Step } from '../../games/nard/nard';
+import {
+  configOf,
+  countAt,
+  type NardState,
+  OFF,
+  type Route,
+  type Step,
+} from '../../games/nard/nard';
 import { t } from '../i18n';
+import {
+  ArtDefs,
+  BOTTOM,
+  BoardArt,
+  Checker,
+  checkerY,
+  H,
+  isTop,
+  PW,
+  pointX,
+  R,
+  TOP,
+  TRAY,
+  W,
+} from './NardArt';
 
 /**
  * Long Nardy board, drawn in SVG. Points 1–12 run right to left along the top (White's
  * head top right), 13–24 left to right along the bottom (Black's head bottom left), so
  * both sides travel counter-clockwise. White bears off on the right, Black on the left.
  */
-const TRAY = 46;
-const PW = 52;
-const BAR = 30;
-const W = TRAY * 2 + PW * 12 + BAR;
-const H = 500;
-const EDGE = 26; // room for point numbers
-const TOP = EDGE;
-const BOTTOM = H - EDGE;
-const PH = (BOTTOM - TOP) * 0.42;
-const R = PW / 2 - 3;
-const SHOWN = 5;
-
-const colX = (c: number) => TRAY + (c < 6 ? c * PW : 6 * PW + BAR + (c - 6) * PW);
-const isTop = (a: number) => a < 12;
-const pointX = (a: number) => colX(isTop(a) ? 11 - a : a - 12);
-
-function checkerY(a: number, k: number) {
-  return isTop(a) ? TOP + R + 2 + k * 2 * R : BOTTOM - R - 2 - k * 2 * R;
-}
+const UID = 'nard';
 
 export function NardBoard({
   s,
@@ -54,8 +58,6 @@ export function NardBoard({
   for (let a = 0; a < 24; a++) {
     const x = pointX(a);
     const top = isTop(a);
-    const tip = top ? TOP + PH : BOTTOM - PH;
-    const base = top ? TOP : BOTTOM;
     const white = countAt(s.board, 0, a);
     const black = countAt(s.board, 1, a);
     const n = white || black;
@@ -94,10 +96,6 @@ export function NardBoard({
           height={(BOTTOM - TOP) / 2}
           class="hit"
         />
-        <polygon
-          points={`${x + 1},${base} ${x + PW - 1},${base} ${x + PW / 2},${tip}`}
-          class={`tri ${(a % 2 === 0) === top ? 'tri-a' : 'tri-b'}`}
-        />
         <text
           x={x + PW / 2}
           y={top ? TOP - 8 : BOTTOM + 18}
@@ -106,19 +104,20 @@ export function NardBoard({
         >
           {a + 1}
         </text>
-        {Array.from({ length: Math.min(n, SHOWN) }, (_, k) => (
-          <circle
+        {Array.from({ length: n }, (_, k) => (
+          <Checker
             key={k}
+            uid={UID}
+            side={white ? 0 : 1}
             cx={x + PW / 2}
-            cy={checkerY(a, k)}
-            r={R}
-            class={`nchecker ${tone}${sources.has(a) && k === Math.min(n, SHOWN) - 1 ? ' movable' : ''}`}
+            cy={checkerY(a, k, n)}
+            movable={sources.has(a) && k === n - 1}
           />
         ))}
-        {n > SHOWN && (
+        {n > 4 && (
           <text
             x={x + PW / 2}
-            y={checkerY(a, SHOWN - 1) + 6}
+            y={checkerY(a, n - 1, n) + 6}
             text-anchor="middle"
             class={`nstack ${tone}`}
           >
@@ -128,7 +127,7 @@ export function NardBoard({
         {targets.has(a) && (
           <circle
             cx={x + PW / 2}
-            cy={checkerY(a, Math.min(n, SHOWN))}
+            cy={checkerY(a, n, n)}
             r={R * 0.5}
             class={`ntarget${(targets.get(a) ?? 1) > 1 ? ' sum' : ''}`}
           />
@@ -140,6 +139,8 @@ export function NardBoard({
   const tray = (side: 0 | 1) => {
     const x = side === 0 ? W - TRAY : 0;
     const count = s.off[side];
+    // All checkers fit the tray, however many the game is played with.
+    const step = Math.min(13, ((BOTTOM - TOP) / 2 - 14) / configOf(s).checkers);
     return (
       <g key={`tray${side}`}>
         <rect
@@ -154,9 +155,9 @@ export function NardBoard({
           <rect
             key={k}
             x={x + 9}
-            y={side === 0 ? BOTTOM - 8 - (k + 1) * 13 : TOP + 4 + k * 13}
+            y={side === 0 ? BOTTOM - 5 - (k + 1) * step : TOP + 5 + k * step}
             width={TRAY - 18}
-            height={10}
+            height={step - 2.5}
             rx="3"
             class={`noff ${side === 0 ? 'white' : 'black'}`}
           />
@@ -167,8 +168,8 @@ export function NardBoard({
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} class="nard-board" aria-label={t('Nard board')}>
-      <rect x={TRAY} y={TOP} width={PW * 12 + BAR} height={BOTTOM - TOP} class="nfield" />
-      <rect x={TRAY + 6 * PW} y={TOP} width={BAR} height={BOTTOM - TOP} class="nbar" />
+      <ArtDefs uid={UID} />
+      <BoardArt uid={UID} />
       {tray(0)}
       {tray(1)}
       {points}

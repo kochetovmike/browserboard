@@ -33,6 +33,11 @@
   --nard-tri-a: #a65a3a;
   --nard-tri-b: #3f6b58;
   --nard-sum: #143c32;
+  --nard-frame-2: #7a5233;
+  --nard-inlay: #f3dfb4;
+  --nard-star: #8a5a34; /* medallions, on the field */
+  --nard-ornament: 0.55; /* strength of the inlays, 0 to 1 */
+  --nard-grain: 0.3; /* strength of the wood grain */
   --room-1: #24332d;
   --room-2: #0d1411;
   --felt-1: #2f7a5a;
@@ -90,6 +95,9 @@
   --nard-tri-a: #8b1e1e;
   --nard-tri-b: #1f2f27;
   --nard-sum: #143c32;
+  --nard-frame-2: #5e3c22;
+  --nard-inlay: #c9a24a;
+  --nard-star: #7a4a22;
   --room-1: #3a2416;
   --room-2: #140b06;
   --felt-1: #148a4e;
@@ -130,6 +138,10 @@
   --nard-tri-a: #a3158c;
   --nard-tri-b: #00849c;
   --nard-sum: #fbf8f1;
+  --nard-frame-2: #1c1040;
+  --nard-inlay: #00e5ff;
+  --nard-star: #00e5ff;
+  --nard-grain: 0;
   --room-1: #1c0b38;
   --room-2: #04020a;
   --felt-1: #1d1658;
@@ -1581,7 +1593,203 @@ button.phole:focus-visible {
   fill: var(--nard-field);
 }
 .nbar {
-  fill: var(--nard-frame);
+  stroke: rgba(0, 0, 0, 0.35);
+}
+.ngrain {
+  fill: none;
+  stroke: #1a0c04;
+  stroke-width: 1.2px;
+}
+.ngrain-layer {
+  opacity: var(--nard-grain);
+}
+.norn {
+  opacity: var(--nard-ornament);
+}
+.nline {
+  fill: none;
+  stroke: var(--nard-inlay);
+  stroke-width: 1px;
+}
+.nline.wide {
+  stroke-width: 2.5px;
+}
+.ninlay {
+  fill: var(--nard-inlay);
+}
+.nstar .nline {
+  stroke: var(--nard-star);
+}
+.nstar .ninlay {
+  fill: var(--nard-star);
+}
+.nshadow {
+  fill: rgba(0, 0, 0, 0.3);
+}
+.nring {
+  fill: none;
+  stroke-width: 1.5px;
+}
+.nring.white {
+  stroke: var(--light-edge);
+}
+.nring.black {
+  stroke: var(--dark-ring);
+}
+
+/* Nard designs: palettes that replace the site style's, on the game page and in the
+   previews of the setup page. */
+[data-board="baku"] {
+  --nard-frame: #35190c;
+  --nard-frame-2: #6e3a1b;
+  --nard-field: #cf9a58;
+  --nard-num: #f6e3b8;
+  --nard-tri-a: #5a2413;
+  --nard-tri-b: #f1deb2;
+  --nard-inlay: #fbeecb;
+  --nard-star: #fbeecb;
+  --nard-sum: #143c32;
+  --nard-ornament: 0.95;
+  --nard-grain: 0.3;
+}
+[data-board="walnut"] {
+  --nard-frame: #46291a;
+  --nard-frame-2: #7d5030;
+  --nard-field: #dcb985;
+  --nard-num: #f0d9b0;
+  --nard-tri-a: #9c5a2c;
+  --nard-tri-b: #3f2a1c;
+  --nard-inlay: #f3dfb4;
+  --nard-star: #46291a;
+  --nard-sum: #143c32;
+  --nard-ornament: 0.4;
+  --nard-grain: 0.55;
+}
+[data-board="marble"] {
+  --nard-frame: #22302b;
+  --nard-frame-2: #4b5f57;
+  --nard-field: #eceee8;
+  --nard-num: #eceee8;
+  --nard-tri-a: #2f5d50;
+  --nard-tri-b: #a9b4ae;
+  --nard-inlay: #c9a24a;
+  --nard-star: #b08a34;
+  --nard-sum: #143c32;
+  --nard-ornament: 0.85;
+  --nard-grain: 0;
+}
+[data-board="felt"] {
+  --nard-frame: #2b1a10;
+  --nard-frame-2: #60391f;
+  --nard-field: #17603f;
+  --nard-num: #f3e8cc;
+  --nard-tri-a: #a81f2b;
+  --nard-tri-b: #e9e2cf;
+  --nard-inlay: #d9b04f;
+  --nard-star: #d9b04f;
+  --nard-sum: #fbf8f1;
+  --nard-ornament: 0.6;
+  --nard-grain: 0;
+}
+[data-pieces="ivory"],
+[data-pieces="cherry"] {
+  --light-piece: #f0e4c8;
+  --light-hi: #fffaf0;
+  --light-edge: #ab9870;
+  --light-ring: #cdbb92;
+  --light-ink: #1c1a18;
+  --dark-piece: #2b1b14;
+  --dark-edge: #0d0705;
+  --dark-ring: #6b4c3b;
+  --dark-ink: #f4ead2;
+}
+[data-pieces="cherry"] {
+  --dark-piece: #8e1f24;
+  --dark-edge: #4d0b10;
+  --dark-ring: #cf5a5c;
+}
+[data-pieces="turquoise"] {
+  --light-piece: #dfe4ea;
+  --light-hi: #ffffff;
+  --light-edge: #8390a0;
+  --light-ring: #b3bdc9;
+  --light-ink: #16202a;
+  --dark-piece: #0f6f78;
+  --dark-edge: #063b41;
+  --dark-ring: #45b3b8;
+  --dark-ink: #f2ffff;
+}
+
+/* No room for the side names next to the match length on a phone held upright. */
+@media (max-width: 480px) {
+  .match .score-side {
+    display: none;
+  }
+}
+
+/* Nard setup */
+.nard-rules,
+.looks {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.nard-rules legend,
+.looks legend {
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.nard-rules .check {
+  align-items: flex-start;
+  padding: 4px 0;
+}
+.nard-rules input {
+  flex: none;
+  margin-top: 0.35rem;
+}
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+}
+.looks.pieces {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+.looks label {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  padding: 6px;
+  font-size: 0.85rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.looks input {
+  position: absolute;
+  opacity: 0;
+}
+.looks svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.looks:where(.pieces) svg {
+  width: 72px;
+}
+.looks label:has(:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.looks label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 .tri-a {
   fill: var(--nard-tri-a);

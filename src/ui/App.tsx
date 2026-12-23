@@ -7,7 +7,7 @@ import { route } from './router';
 
 export function App() {
   const r = route.value;
-  if (r.name === 'nard') return <Nard key={JSON.stringify(r)} fresh={r.fresh} />;
+  if (r.name === 'nard') return <Nard key={JSON.stringify(r)} setup={r.setup} />;
   if (r.name === 'poker') return <Poker key={JSON.stringify(r)} setup={r.setup} />;
   if (r.name === 'play') {
     const def = getGame(r.gameId);

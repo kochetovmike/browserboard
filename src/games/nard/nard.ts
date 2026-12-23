@@ -18,12 +18,51 @@ import { other, type Side } from '../../core/types';
  */
 
 export const CHECKERS = 15;
+export const CHECKER_OPTIONS = [8, 10, 12, 15, 18, 20];
+/** Points that win a match; 0 plays on without end. */
+export const TARGET_OPTIONS = [0, 3, 5, 7];
+
+/** What the players may choose. The defaults are the usual rules described above. */
+export interface NardConfig {
+  /** Checkers per side. */
+  checkers: number;
+  target: number;
+  /** Two checkers may leave the head on a first-turn 3-3, 4-4 or 6-6. */
+  headDoubles: boolean;
+  /** Forbid a block of six points with no enemy checker past it. */
+  block: boolean;
+  /** Winning before the opponent bears anything off counts 2 points. */
+  mars: boolean;
+}
+
+export const DEFAULT_CONFIG: NardConfig = {
+  checkers: CHECKERS,
+  target: 0,
+  headDoubles: true,
+  block: true,
+  mars: true,
+};
+
+/** A valid config from stored data: anything missing or unknown becomes the default. */
+export function normalizeConfig(c?: Partial<NardConfig> | null): NardConfig {
+  const d = DEFAULT_CONFIG;
+  const flag = (v: unknown, or: boolean) => (typeof v === 'boolean' ? v : or);
+  return {
+    checkers: CHECKER_OPTIONS.find((n) => n === c?.checkers) ?? d.checkers,
+    target: TARGET_OPTIONS.find((n) => n === c?.target) ?? d.target,
+    headDoubles: flag(c?.headDoubles, d.headDoubles),
+    block: flag(c?.block, d.block),
+    mars: flag(c?.mars, d.mars),
+  };
+}
 /** `Step.to` for bearing a checker off. */
 export const OFF = -1;
 
 export type Phase = 'opening' | 'roll' | 'move' | 'over';
 
 export interface NardState {
+  /** Missing in older saves: the default rules. */
+  config?: NardConfig;
   /** Per absolute point: > 0 White checkers, < 0 Black checkers. */
   board: number[];
   off: [number, number];
@@ -65,11 +104,17 @@ const sign = (side: Side) => (side === 0 ? 1 : -1);
 export const countAt = (board: number[], side: Side, a: number) =>
   Math.max(0, sign(side) * board[a]);
 
-export function newGame(score: [number, number] = [0, 0]): NardState {
+export const configOf = (s: NardState): NardConfig => s.config ?? DEFAULT_CONFIG;
+
+export function newGame(
+  score: [number, number] = [0, 0],
+  config: NardConfig = DEFAULT_CONFIG,
+): NardState {
   const board = Array<number>(24).fill(0);
-  board[headPoint(0)] = CHECKERS;
-  board[headPoint(1)] = -CHECKERS;
+  board[headPoint(0)] = config.checkers;
+  board[headPoint(1)] = -config.checkers;
   return {
+    config: { ...config },
     board,
     off: [0, 0],
     turn: 0,
@@ -112,9 +157,10 @@ export function roll(state: NardState, d1: number, d2: number): NardState {
   s.dice = [d1, d2];
   s.remaining = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
   s.headMoves = 0;
-  // First turn (all 15 still on the head) with 3-3, 4-4 or 6-6: two may leave the head.
-  const firstTurn = countAt(s.board, side, headPoint(side)) === CHECKERS;
-  s.headLimit = firstTurn && d1 === d2 && [3, 4, 6].includes(d1) ? 2 : 1;
+  const { checkers, headDoubles } = configOf(s);
+  // First turn (every checker still on the head) with 3-3, 4-4 or 6-6: two may leave the head.
+  const firstTurn = countAt(s.board, side, headPoint(side)) === checkers;
+  s.headLimit = headDoubles && firstTurn && d1 === d2 && [3, 4, 6].includes(d1) ? 2 : 1;
   s.phase = 'move';
   s.needed = maxPlayable(s);
   s.log.push(`${SIDE_NAMES[side]} rolls ${d1}-${d2}${s.needed === 0 ? ': no legal move' : ''}`);
@@ -155,6 +201,7 @@ function singleSteps(s: NardState): Step[] {
   const steps: Step[] = [];
   const dice = [...new Set(s.remaining)];
   const home = allHome(s, side);
+  const { block } = configOf(s);
   for (let i = 0; i < 24; i++) {
     const from = absPoint(side, i);
     if (countAt(s.board, side, from) === 0) continue;
@@ -167,7 +214,7 @@ function singleSteps(s: NardState): Step[] {
         const board = s.board.slice();
         board[from] -= sign(side);
         board[to] += sign(side);
-        if (illegalBlock(board, side)) continue;
+        if (block && illegalBlock(board, side)) continue;
         steps.push({ from, to, die });
       } else if (home) {
         // Exact roll, or a higher one from the rearmost checker.
@@ -196,7 +243,7 @@ const keyOf = (s: NardState) =>
 
 /** The most dice that can be played from here this turn. */
 function maxPlayable(s: NardState, memo = new Map<string, number>()): number {
-  if (s.remaining.length === 0 || s.off[s.turn] === CHECKERS) return 0;
+  if (s.remaining.length === 0 || s.off[s.turn] === configOf(s).checkers) return 0;
   const key = keyOf(s);
   const hit = memo.get(key);
   if (hit !== undefined) return hit;
@@ -285,16 +332,27 @@ export function play(state: NardState, st: Step): NardState {
   s.needed--;
   const side = s.turn;
   s.log.push(`${SIDE_NAMES[side]} ${pointName(st.from)}→${pointName(st.to)} (${st.die})`);
-  if (s.off[side] === CHECKERS) {
+  if (s.off[side] === configOf(s).checkers) {
     s.phase = 'over';
     s.winner = side;
-    s.mars = s.off[other(side)] === 0;
+    s.mars = configOf(s).mars && s.off[other(side)] === 0;
     s.score[side] += s.mars ? 2 : 1;
     s.needed = 0;
     s.log.push(`${SIDE_NAMES[side]} wins${s.mars ? ' with a mars' : ''}`);
   }
   return s;
 }
+
+/** The side that has reached the match's target, or null (always null in an endless match). */
+export function matchWinner(s: NardState): Side | null {
+  const { target } = configOf(s);
+  if (target === 0) return null;
+  return s.score[0] >= target ? 0 : s.score[1] >= target ? 1 : null;
+}
+
+/** The next game with the same rules: the score carries over until the match is decided. */
+export const rematch = (s: NardState): NardState =>
+  newGame(matchWinner(s) === null ? s.score : [0, 0], configOf(s));
 
 /** Hand the dice over once the turn's moves are played (or none were possible). */
 export function endTurn(state: NardState): NardState {

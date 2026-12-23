@@ -101,8 +101,30 @@ export const de = {
   // Nard
   Nard: 'Nardy',
   'Long backgammon for two': 'Langes Backgammon für zwei',
-  'Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Two players on one screen.':
-    'Regeln des langen Nardy: kein Schlagen, pro Zug ein Stein vom Kopf, keine Sechserblockade. Zwei Spieler an einem Bildschirm.',
+  'Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Choose the number of checkers, the rules and the board.':
+    'Regeln des langen Nardy: kein Schlagen, pro Zug ein Stein vom Kopf, keine Sechserblockade. Anzahl der Steine, Regeln und Brett sind wählbar.',
+  'Nard: new game': 'Nardy: neues Spiel',
+  'Checkers per side': 'Steine pro Seite',
+  'Match: points needed to win': 'Match: Punkte bis zum Sieg',
+  Endless: 'Endlos',
+  Rules: 'Regeln',
+  'A first roll of 3-3, 4-4 or 6-6 may take two checkers off the head':
+    'Beim ersten Wurf 3-3, 4-4 oder 6-6 dürfen zwei Steine vom Kopf',
+  'No wall of six points unless an enemy checker is already past it':
+    'Keine Sechserblockade, solange kein gegnerischer Stein vorbei ist',
+  'A mars (the loser has borne nothing off) counts 2 points':
+    'Mars (der Verlierer hat nichts abgetragen) zählt 2 Punkte',
+  'Checker colours': 'Farben der Steine',
+  'Site style': 'Wie Website',
+  'Baku inlay': 'Baku-Intarsie',
+  Walnut: 'Nussbaum',
+  Marble: 'Marmor',
+  'Green felt': 'Grüner Filz',
+  Ivory: 'Elfenbein',
+  Cherry: 'Kirsche',
+  Turquoise: 'Türkis',
+  '{side} wins the match!': '{side} gewinnt das Match!',
+  '· to {n}': '· bis {n}',
   'Each side throws one die: the higher starts':
     'Jede Seite wirft einen Würfel: Der höhere beginnt',
   '{side} to roll': '{side} würfelt als Nächstes',

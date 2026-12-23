@@ -73,6 +73,9 @@ export const savePokerGame = <S>(g: SavedState<S>) => write('poker:game', g);
 export const loadNardGame = <S>() => read<SavedState<S>>('nard:game');
 export const saveNardGame = <S>(g: SavedState<S>) => write('nard:game', g);
 
+export const loadNardPrefs = <P>() => read<P>('nard:prefs');
+export const saveNardPrefs = <P>(p: P) => write('nard:prefs', p);
+
 export interface PokerSetupPrefs {
   names: string[];
   startingChips: number;

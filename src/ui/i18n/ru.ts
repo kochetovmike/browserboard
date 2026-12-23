@@ -120,8 +120,30 @@ export const ru: Record<Msg, string> = {
   // Nard
   Nard: 'Нарды',
   'Long backgammon for two': 'Длинные нарды на двоих',
-  'Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Two players on one screen.':
-    'Правила длинных нард: фишки не бьют, с головы одна фишка за ход, нельзя строить глухой забор из шести. Два игрока на одном экране.',
+  'Long Nardy rules: no hitting, one checker off the head per turn, no six-point block. Choose the number of checkers, the rules and the board.':
+    'Правила длинных нард: фишки не бьют, с головы одна фишка за ход, нельзя строить глухой забор из шести. Число фишек, правила и доску можно выбрать.',
+  'Nard: new game': 'Нарды: новая игра',
+  'Checkers per side': 'Фишек у каждого',
+  'Match: points needed to win': 'Матч: очков до победы',
+  Endless: 'Нет',
+  Rules: 'Правила',
+  'A first roll of 3-3, 4-4 or 6-6 may take two checkers off the head':
+    'При первом броске 3-3, 4-4 или 6-6 можно снять с головы две фишки',
+  'No wall of six points unless an enemy checker is already past it':
+    'Нельзя строить забор из шести, пока ни одна фишка соперника его не прошла',
+  'A mars (the loser has borne nothing off) counts 2 points':
+    'Марс (проигравший не снял ни одной фишки) даёт 2 очка',
+  'Checker colours': 'Цвет фишек',
+  'Site style': 'Как сайт',
+  'Baku inlay': 'Бакинская',
+  Walnut: 'Орех',
+  Marble: 'Мрамор',
+  'Green felt': 'Сукно',
+  Ivory: 'Слоновая кость',
+  Cherry: 'Вишня',
+  Turquoise: 'Бирюза',
+  '{side} wins the match!': '{side} выиграли матч!',
+  '· to {n}': '· до {n}',
   'Each side throws one die: the higher starts':
     'Каждый бросает один кубик: начинает тот, у кого больше',
   '{side} to roll': 'Бросают {low:side}',

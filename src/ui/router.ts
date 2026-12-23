@@ -10,14 +10,14 @@ import type { Mode } from '../session/storage';
  *   #/play/<gameId>?resume=1                 continue saved game
  *   #/poker                                  continue the poker game (setup if none)
  *   #/poker?new=1                            poker setup
- *   #/nard                                   continue the nard game (new if none)
- *   #/nard?new=1                             new nard game
+ *   #/nard                                   continue the nard game (setup if none)
+ *   #/nard?new=1                             nard setup
  */
 export type Route = { name: 'home' } | PlayRoute | PokerRoute | NardRoute;
 
 export interface NardRoute {
   name: 'nard';
-  fresh: boolean;
+  setup: boolean;
 }
 
 export interface PokerRoute {
@@ -38,7 +38,7 @@ export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '');
   const [path, query = ''] = h.split('?');
   if (path === '/poker') return { name: 'poker', setup: new URLSearchParams(query).has('new') };
-  if (path === '/nard') return { name: 'nard', fresh: new URLSearchParams(query).has('new') };
+  if (path === '/nard') return { name: 'nard', setup: new URLSearchParams(query).has('new') };
   const m = /^\/play\/([a-z0-9-]+)$/.exec(path);
   if (!m) return { name: 'home' };
   const q = new URLSearchParams(query);
