@@ -279,9 +279,6 @@ function NardTable({ initial }: { initial: SavedState<NardState> }) {
             >
               {T('Undo')}
             </button>
-            <button type="button" onClick={() => navigate('#/nard?new=1')}>
-              {T('New game')}
-            </button>
           </div>
           {error && <p class="error">{tx(error)}</p>}
           <p class="muted small nard-help">
@@ -294,6 +291,10 @@ function NardTable({ initial }: { initial: SavedState<NardState> }) {
               <li key={k}>{tx(line)}</li>
             ))}
           </ol>
+          {/* Out of the way of the buttons used every turn. */}
+          <button type="button" class="ghost nard-new" onClick={() => navigate('#/nard?new=1')}>
+            {T('New game')}
+          </button>
         </aside>
       </div>
     </main>

@@ -1565,10 +1565,18 @@ button.phole:focus-visible {
 }
 .nard-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
 }
-.nard-actions .primary {
-  grid-column: 1 / -1;
+/* A fixed height, so a longer log never moves the button below it. */
+.nard .poker-log {
+  height: 40vh;
+}
+/* Bottom left corner, small and quiet: not to be hit during a game. */
+.nard-new {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 .nard-actions button {
   padding-inline: 4px;
@@ -2191,6 +2199,11 @@ button.phole:focus-visible {
 .nard.wide .panel {
   grid-row: 3;
   overflow-y: auto;
+}
+.nard.wide .poker-log {
+  flex: 1 1 0;
+  min-height: 4em;
+  max-height: none;
 }
 .nard.wide .nard-board {
   grid-column: 2;
